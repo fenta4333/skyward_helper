@@ -42,7 +42,7 @@
 ### 实机重点验证机型
 | 品牌 | 型号 | 代号 | SoC | 适配分区 / 系统状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| OnePlus | PMB110 | `OP64D7L1` | MediaTek Dimensity (`mt6993`) | 已实机验证 ColorOS `17.2.200` / `17.2.300`；已修复 OLED 低亮度发紫问题 |
+| OnePlus | 一加 6 尊享版 (`PMB110`) | `OP64D7L1` | MediaTek Dimensity (`mt6993`) | 已实机验证 ColorOS `17.2.200` / `17.2.300`；已修复 OLED 低亮度发紫问题 |
 
 ### 已有设备配置适配列表（源自 Skyward 主仓库 `devices/*.toml`）
 以下机型在 Skyward 主项目中有对应配置定义（刷写前请确认对应机型的构建套件与系统版本匹配）：
@@ -98,7 +98,7 @@
    ```
 
 ### 方式二：无法进入 Fastboot 时的深度救砖
-- **MediaTek（联发科）机型（如 OnePlus `OP64D7L1`）**：
+- **MediaTek（联发科）机型（如一加 6 尊享版 / `OP64D7L1`）**：
   1. 彻底关机后按住音量加/减键连接电脑，使用开源工具 [`mtkclient`](https://github.com/bkerler/mtkclient) 进入 BROM / Preloader 模式。
   2. 将备份的官方原厂 `vendor_boot_a` / `vendor_boot_b`（或 `init_boot` / `boot`）写回对应分区：
      ```bash
