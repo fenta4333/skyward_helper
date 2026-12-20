@@ -1,0 +1,7 @@
+id=skyward_helper
+name=Skyward Recovery 助手
+version=v1.2.7
+versionCode=127
+author=Skyward
+description=通过 KernelSU / SukiSU / APatch / Magisk WebUI 管理与安装 Skyward Recovery（支持在线套件本机修补、直链/本地刷入、管理器列表 updateJson 云端更新检测、BCB 指令与主题管理）。警告：涉及 vendor_boot/recovery 分区刷写，使用前请务必阅读风险与救砖说明。
+updateJson=https://raw.githubusercontent.com/fenta4333/skyward_helper/main/update.json

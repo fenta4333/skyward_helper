@@ -1,0 +1,9 @@
+# 更新日志 (Changelog)
+
+## v1.2.7
+- **新增管理器列表云端更新 (`updateJson`)**：接入 GitHub `updateJson` 与 `module.json` 元数据，支持在 KernelSU / SukiSU Nova / KernelSU Next / APatch / Magisk 模块列表中直接检测云端新版本并更新。
+- **完善风险声明、机型适配列表与救砖指南**：在 `README.md` 与 `module.prop` 中补充严格的分区刷写风险提示、已适配机型明细及 Fastboot / `mtkclient` / 9008 救砖步骤。
+
+## v1.2.6
+- **WebUI 更新控制交还用户**：新增「手动检测并更新模块」按钮，自动更新开关默认关闭，仅在用户主动开启后才自动执行更新。
+- **OP64D7L1 低亮度发紫修复（v1.2.3 套件）**：修正 OLED 低亮度伽马与最小背光映射，解决低亮度发紫问题；兼容 `OP64D7L1` ColorOS `17.2.200` 与 `17.2.300`。

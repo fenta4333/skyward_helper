@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Skyward Helper</title>
+<style>
+  :root {
+    --bg: #FAF9F5;
+    --bg-gradient: radial-gradient(circle at 16% 10%, rgba(217,119,87,0.16), transparent 50%),
+                   radial-gradient(circle at 86% 24%, rgba(217,185,155,0.22), transparent 52%),
+                   radial-gradient(circle at 48% 88%, rgba(217,119,87,0.10), transparent 55%);
+    --card: #FFFFFF;
+    --card-glass: rgba(255, 254, 250, 0.62);
+    --card-border: rgba(29, 27, 24, 0.09);
+    --glass-rim: rgba(255, 255, 255, 0.82);
+    --text: #1D1B18;
+    --muted: #6E685F;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, 0.13);
+    --btn-bg: rgba(29, 27, 24, 0.045);
+    --btn-border: rgba(29, 27, 24, 0.10);
+    --input-bg: rgba(255, 255, 255, 0.78);
+    --log-bg: rgba(244, 241, 234, 0.85);
+    --log-text: #3B3731;
+    --warn: #B97316;
+    --ok: #1E7E53;
+    --danger: #C93B3B;
+    --scrim-rgb: 250, 249, 245;
+    --radius: 18px;
+    --scrim: 0.45;
+  }
+  body.dark-ui {
+    --bg: #171513;
+    --bg-gradient: radial-gradient(circle at 18% 12%, rgba(217,119,87,0.22), transparent 52%),
+                   radial-gradient(circle at 85% 28%, rgba(180,140,105,0.14), transparent 50%),
+                   radial-gradient(circle at 48% 84%, rgba(217,119,87,0.12), transparent 55%);
+    --card: #221F1C;
+    --card-glass: rgba(34, 31, 28, 0.56);
+    --card-border: rgba(255, 245, 235, 0.10);
+    --glass-rim: rgba(255, 248, 240, 0.22);
+    --text: #F3EFE9;
+    --muted: #A89F94;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, 0.16);
+    --btn-bg: rgba(255, 248, 240, 0.07);
+    --btn-border: rgba(255, 248, 240, 0.12);
+    --input-bg: rgba(15, 13, 12, 0.55);
+    --log-bg: rgba(12, 10, 9, 0.65);
+    --log-text: #D6CFC7;
+    --warn: #E09F3E;
+    --ok: #52B788;
+    --danger: #E05D5D;
+    --scrim-rgb: 14, 12, 11;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  #bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--bg);
+    background-image: var(--bg-gradient);
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.3s ease;
+  }
+  #bg-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(var(--scrim-rgb), var(--scrim));
+    pointer-events: none;
+    transition: background 0.15s ease;
+  }
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 14px 44px;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 4px 16px;
+  }
+  .hero-left { display: flex; align-items: center; gap: 12px; }
+  .claude-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(217, 119, 87, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    font-family: Georgia, "Noto Serif SC", serif;
+  }
+  .hero .sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill {
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(217, 119, 87, 0.32);
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 13px;
+    transition: background 0.25s ease, border-color 0.25s ease, border-radius 0.2s ease;
+  }
+  body.glass .card {
+    background: var(--card-glass);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border-color: var(--glass-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(29, 27, 24, 0.08);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .card-title svg { color: var(--accent); flex-shrink: 0; }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 248, 240, 0.06);
+  }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: ui-monospace, monospace; font-size: 12px; text-align: right; }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .btn-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  button, .file-btn {
+    border: 1px solid var(--btn-border);
+    border-radius: 12px;
+    padding: 11px 10px;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--text);
+    background: var(--btn-bg);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:active, .file-btn:active { transform: scale(0.97); }
+  button.primary, .file-btn.primary {
+    background: var(--accent);
+    border-color: rgba(255, 230, 215, 0.25);
+    color: #fff;
+  }
+  button.ok { background: rgba(30, 126, 83, 0.12); border-color: rgba(30, 126, 83, 0.35); color: var(--ok); }
+  button.warn { background: rgba(185, 115, 22, 0.12); border-color: rgba(185, 115, 22, 0.35); color: var(--warn); }
+  button.danger { background: rgba(201, 59, 59, 0.11); border-color: rgba(201, 59, 59, 0.32); color: var(--danger); }
+  input[type="text"], select {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .switch.on { background: var(--accent); }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .switch.on::after { transform: translateX(19px); }
+  .slider-row { padding: 6px 0 10px; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .list-item {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(255, 248, 240, 0.08);
+    word-break: break-all;
+  }
+  #log {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    background: var(--log-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    min-height: 54px;
+    color: var(--log-text);
+  }
+</style>
+</head>
+<body class="glass">
+<div id="bg-layer"></div>
+<div id="bg-scrim"></div>
+
+<div class="app">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="claude-mark">
+        <!-- Claude-inspired geometric starburst vector -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="1.75" stroke-linecap="round">
+          <path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2M5.3 5.3l3 3M15.7 15.7l3 3M18.7 5.3l-3 3M8.3 15.7l-3 3"/>
+          <circle cx="12" cy="12" r="2.4" fill="#D97757"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Skyward Studio</h1>
+        <div class="sub">Recovery 控制中心 · 液态玻璃与主题工坊 · <span id="mod-ver-badge">v--</span></div>
+      </div>
+    </div>
+    <span class="pill" id="wp-badge">默认渐变</span>
+  </div>
+
+  <div class="card" id="mod-update-card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        模块更新管理
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+        <span>自动更新</span>
+        <div class="switch" id="sw-auto-update" onclick="toggleAutoUpdate()" title="开启后检测到 Gitee 新版本时自动下载安装"></div>
+      </div>
+    </div>
+    <div id="mod-update-msg" style="font-size:13px;font-weight:500;margin-bottom:6px;color:var(--muted);">正在检查 Gitee 模块版本...</div>
+    <div id="mod-update-notes" class="note" style="margin-top:0;margin-bottom:10px;white-space:pre-wrap;display:none;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="primary" id="mod-update-btn" style="flex:1;min-width:140px;" onclick="manualUpdateModule()">手动更新模块</button>
+      <button class="ok" id="mod-reboot-btn" style="display:none;flex:1;min-width:120px;" onclick="rebootSystemForUpdate()">立即重启生效</button>
+      <button id="mod-check-btn" onclick="checkModuleUpdate(true)">检查更新</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+        设备与 Recovery 状态
+      </div>
+      <button style="padding:5px 10px;font-size:11px;" onclick="loadStatus()">刷新</button>
+    </div>
+    <div class="kv"><span class="k">机型 / 代号</span><span class="v" id="info-model">读取中...</span></div>
+    <div class="kv"><span class="k">当前槽位</span><span class="v" id="info-slot">-</span></div>
+    <div class="kv"><span class="k">Skyward Rec</span><span class="v" id="info-rec">校验中...</span></div>
+    <div class="kv"><span class="k">系统 / 内核</span><span class="v" id="info-sys">-</span></div>
+    <div class="kv"><span class="k">Skyward 主题</span><span class="v" id="info-theme">-</span></div>
+    <div id="rec-warn" class="note" style="display:none;color:var(--err);margin-top:8px;"></div>
+  </div>
+
+  <div class="card" id="rec-install-card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        安装 / 更新 Skyward Recovery
+      </div>
+    </div>
+    <div class="note" style="margin-top:0;margin-bottom:6px;color:var(--fg);">方式一：免准备刷机包（在线获取套件 + 本机原分区实时修补，兼容任意系统版本）</div>
+    <input type="text" id="rec-codename" placeholder="机型代号留空自动识别（如 OP64D7L1 / nezha / fuxi）">
+    <button id="rec-selfpatch-btn" class="primary" style="width:100%;margin-bottom:10px;" onclick="onlinePatchRec()">一键在线获取套件并本机修补刷入（推荐）</button>
+    <div class="note" style="margin-top:10px;margin-bottom:6px;color:var(--fg);">方式二：通过下载直链或手机本地镜像 / 发布包刷入</div>
+    <input type="text" id="rec-url" placeholder="或输入 .img / .zip 直链 (https://...)">
+    <button id="rec-url-btn" style="width:100%;margin-bottom:10px;" onclick="flashFromUrl()">从链接下载、校验并刷入</button>
+    <select id="rec-file-select" onchange="onRecPick()">
+      <option value="">-- 选择 /sdcard/Download 中的 Skyward (.img / .zip) --</option>
+    </select>
+    <input type="text" id="rec-file-path" placeholder="或输入本地镜像/压缩包路径，如 /sdcard/Download/skyward-OP64D7L1-vendor_boot.zip">
+    <button id="rec-flash-btn" style="width:100%;" onclick="flashRecovery()">校验并刷入本地 Skyward (.img / .zip)</button>
+    <div id="rec-flash-status" class="note" style="display:none;margin-top:8px;"></div>
+    <div class="note">无需提前下载刷机包：方式一会在手机端下载最小核心套件 (skyward-kit.zip)，直接提取当前系统官方分区并无损注入 Skyward；所有刷入均先自动备份原分区到 SkywardBackups，刷完自动回读校验 SHA-256。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        液态玻璃、壁纸与遮罩
+      </div>
+    </div>
+
+    <div class="switch-row">
+      <span>WebUI 深色模式（默认 Claude 暖白）</span>
+      <div id="sw-dark" class="switch" onclick="toggleDarkUi()"></div>
+    </div>
+    <div class="switch-row">
+      <span>液态玻璃（毛玻璃卡片 + 高光边框）</span>
+      <div id="sw-glass" class="switch on" onclick="toggleGlass()"></div>
+    </div>
+    <div class="switch-row">
+      <span>AMOLED 纯黑背景（Skyward 端）</span>
+      <div id="sw-amoled" class="switch" onclick="toggleAmoled()"></div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label"><span>壁纸遮罩浓度</span><span id="lbl-dim">45%</span></div>
+      <input type="range" id="rng-dim" min="0" max="85" value="45" oninput="onDimPreview(this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>卡片圆角 (dp)</span><span id="lbl-rad">18 dp</span></div>
+      <input type="range" id="rng-rad" min="0" max="28" value="18" oninput="onRadPreview(this.value)">
+    </div>
+
+    <div class="btn-grid" style="margin-top:6px;">
+      <label class="file-btn primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        相册选图设壁纸
+        <input type="file" accept="image/*" style="display:none" onchange="uploadWallpaper(this)">
+      </label>
+      <button class="ok" onclick="syncTweaks()">同步外观到 Skyward</button>
+      <button onclick="syncSystemTheme()">同步系统主题色</button>
+      <button class="danger" onclick="clearWallpaper()">清除自定义壁纸</button>
+      <button onclick="importThemeZip()">导入上方 Zip 主题包</button>
+    </div>
+
+    <div class="btn-grid-3" style="margin-top:10px;">
+      <button onclick="applyTheme('light')">浅色 Light</button>
+      <button onclick="applyTheme('dark')">深色 Dark</button>
+      <button onclick="applyTheme('amoled')">AMOLED</button>
+      <button onclick="applyTheme('oneplus_red')">一加红</button>
+      <button onclick="applyTheme('ocean_blue')">深海蓝</button>
+      <button onclick="applyTheme('forest_green')">森林绿</button>
+    </div>
+    <div id="theme-list"></div>
+    <div class="note">相册选图会同时更新本页面预览并转为 PNG 写入 /metadata/skyward/wallpaper.png（在 Rec 解锁 Data 前即可显示）。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Gitee 主题仓库与账号
+      </div>
+      <span class="pill" id="hub-user-badge">未登录</span>
+    </div>
+    <input type="text" id="hub-url" placeholder="Gitee 仓库地址，如 https://gitee.com/用户名/skyward-themes" onchange="saveHubUrl()">
+
+    <div id="hub-auth-box">
+      <input type="text" id="hub-gitee-token" placeholder="Gitee 私人令牌 (Access Token，用于上传发布主题)" style="-webkit-text-security:disc;">
+      <div class="btn-grid">
+        <button class="primary" onclick="giteeLogin()">Gitee 令牌登录</button>
+        <button onclick="hubLoadThemes()">仅浏览/下载仓库</button>
+      </div>
+      <div class="note">提示：浏览与下载他人主题无需登录；如需直接上传发布到 Gitee 仓库，请在 Gitee「设置 → 私人令牌」生成带 projects 权限的 Token。</div>
+    </div>
+
+    <div id="hub-logged-box" style="display:none;">
+      <div class="btn-grid" style="margin-bottom:8px;">
+        <input type="text" id="hub-theme-name" placeholder="给你的主题起个名字">
+        <input type="text" id="hub-theme-desc" placeholder="一句话简介 (可选)">
+      </div>
+      <div class="btn-grid">
+        <button class="primary" onclick="hubUploadCurrent()">上传当前主题到 Gitee</button>
+        <button class="danger" onclick="hubLogout()">退出登录</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <input type="text" id="hub-search" placeholder="搜索仓库主题名称或作者..." style="margin-bottom:0;">
+      <button style="white-space:nowrap;" onclick="hubLoadThemes()">刷新列表</button>
+    </div>
+    <div id="hub-status" class="note" style="margin-top:8px;display:none;"></div>
+    <div id="hub-list" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+        快速重启
+      </div>
+    </div>
+    <div class="btn-grid-3">
+      <button class="primary" onclick="confirmRun('确定立即重启进入 Skyward Recovery 吗？', 'reboot recovery')">进 Recovery</button>
+      <button onclick="confirmRun('确定重启进入 fastbootd 吗？', 'reboot fastbootd')">进 fastbootd</button>
+      <button onclick="confirmRun('确定重启进入 Bootloader 吗？', 'reboot bootloader')">进 Bootloader</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        BCB 刷包与快捷指令
+      </div>
+    </div>
+    <select id="zip-select" onchange="onZipPick()">
+      <option value="">-- 从 /sdcard/Download 选择卡包 (.zip) --</option>
+    </select>
+    <input type="text" id="zip-path" placeholder="或手动输入卡包路径，如 /sdcard/Download/rom.zip">
+    <div class="btn-grid">
+      <button class="warn" onclick="flashPackage()">写入 BCB 并进 Rec 刷入</button>
+      <button onclick="confirmRun('写入 --sideload 指令并重启进入 Skyward Sideload？', 'bcb sideload')">进 Skyward Sideload</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        分区备份与诊断日志
+      </div>
+    </div>
+    <div class="btn-grid">
+      <button class="ok" onclick="backupVendorBoot()">备份当前 vendor_boot</button>
+      <button onclick="exportLogs()">导出诊断日志</button>
+    </div>
+    <div id="backup-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        执行日志
+      </div>
+    </div>
+    <div id="log">就绪</div>
+  </div>
+</div>
+
+<script>
+const SCRIPT = "/data/adb/modules/skyward_helper/bin/skyward-helper.sh";
+let cbId = 0;
+let state = {
+  darkUi: localStorage.getItem("sw_dark_ui") === "1",
+  glass: localStorage.getItem("sw_glass") !== "0",
+  amoled: localStorage.getItem("sw_amoled") === "1",
+  dim: Number(localStorage.getItem("sw_dim") || "45"),
+  rad: Number(localStorage.getItem("sw_rad") || "18"),
+  wp: localStorage.getItem("sw_wp") || "",
+  recInstalled: false,
+  modVersion: "",
+  modChecked: false,
+  modUpdating: false,
+  autoUpdate: localStorage.getItem("sw_auto_update") === "1",
+  remoteMod: null
+};
+
+function applyLocalVisuals() {
+  document.body.classList.toggle("dark-ui", state.darkUi);
+  document.body.classList.toggle("glass", state.glass);
+  document.getElementById("sw-dark").classList.toggle("on", state.darkUi);
+  document.getElementById("sw-glass").classList.toggle("on", state.glass);
+  document.getElementById("sw-amoled").classList.toggle("on", state.amoled);
+  document.getElementById("rng-dim").value = state.dim;
+  document.getElementById("lbl-dim").textContent = state.dim + "%";
+  document.getElementById("rng-rad").value = state.rad;
+  document.getElementById("lbl-rad").textContent = state.rad + " dp";
+  document.documentElement.style.setProperty("--scrim", (state.dim / 100).toFixed(2));
+  document.documentElement.style.setProperty("--radius", state.rad + "px");
+  const bg = document.getElementById("bg-layer");
+  if (state.wp) {
+    bg.style.backgroundImage = "url(" + state.wp + ")";
+    document.getElementById("wp-badge").textContent = "自定义壁纸";
+  } else {
+    bg.style.backgroundImage = "var(--bg-gradient)";
+    document.getElementById("wp-badge").textContent = state.glass ? "液态玻璃" : "默认暖砂";
+  }
+}
+
+function saveLocal() {
+  localStorage.setItem("sw_dark_ui", state.darkUi ? "1" : "0");
+  localStorage.setItem("sw_glass", state.glass ? "1" : "0");
+  localStorage.setItem("sw_amoled", state.amoled ? "1" : "0");
+  localStorage.setItem("sw_dim", String(state.dim));
+  localStorage.setItem("sw_rad", String(state.rad));
+}
+
+function toggleDarkUi() { state.darkUi = !state.darkUi; saveLocal(); applyLocalVisuals(); }
+
+function toggleGlass() { state.glass = !state.glass; saveLocal(); applyLocalVisuals(); }
+function toggleAmoled() { state.amoled = !state.amoled; saveLocal(); applyLocalVisuals(); }
+function onDimPreview(v) { state.dim = Number(v); saveLocal(); applyLocalVisuals(); }
+function onRadPreview(v) { state.rad = Number(v); saveLocal(); applyLocalVisuals(); }
+
+function ksuExec(cmd) {
+  return new Promise((resolve, reject) => {
+    if (typeof window.ksu === "undefined" || typeof window.ksu.exec !== "function") {
+      reject(new Error("未检测到 KernelSU WebUI 接口 (ksu.exec)"));
+      return;
+    }
+    const cbName = "__ksu_cb_" + (++cbId);
+    window[cbName] = (errno, stdout, stderr) => {
+      delete window[cbName];
+      resolve({ errno, stdout: stdout || "", stderr: stderr || "" });
+    };
+    try {
+      window.ksu.exec(cmd, "{}", cbName);
+    } catch (e) {
+      delete window[cbName];
+      reject(e);
+    }
+  });
+}
+
+function log(msg) { document.getElementById("log").textContent = msg; }
+function shQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+
+async function runHelper(args) {
+  const cmd = "sh " + shQuote(SCRIPT) + " " + args.map(shQuote).join(" ");
+  log("执行中: " + args.join(" ") + " ...");
+  try {
+    const res = await ksuExec(cmd);
+    if (res.errno !== 0) {
+      log("失败 (errno=" + res.errno + "):\n" + (res.stderr || res.stdout));
+      return null;
+    }
+    return res.stdout;
+  } catch (e) {
+    log("调用异常: " + e.message);
+    return null;
+  }
+}
+
+async function syncTweaks() {
+  const wantLg = state.glass ? "1" : "0";
+  const wantAm = state.amoled ? "1" : "0";
+  const wantDim = (state.dim / 100).toFixed(2);
+  const wantRad = String(state.rad);
+  const out = await runHelper(["theme_config", wantLg, wantAm, wantDim, wantRad]);
+  if (!out) return;
+  const line = out.trim();
+  if (!line.startsWith("CFG_OK|")) {
+    log("同步校验失败: " + line);
+    return;
+  }
+  const [tid, lg, am, dim, rad, cw] = line.slice(7).split("|");
+  const ok = lg === wantLg && am === wantAm && Math.abs(Number(dim) - Number(wantDim)) < 0.011 && Number(rad) === Number(wantRad);
+  if (!ok) {
+    log("回读校验不一致!\n期望: glass=" + wantLg + " amoled=" + wantAm + " dim=" + wantDim + " rad=" + wantRad + "\n实际: " + line);
+    return;
+  }
+  document.getElementById("info-theme").textContent = tid + (lg === "1" ? " · 液态玻璃" : "") + (cw === "1" ? " · 自定义壁纸" : "");
+  log("同步并校验通过 (/metadata/skyward/settings.json):\n主题=" + tid + " 液态玻璃=" + (lg === "1" ? "开" : "关") + " AMOLED=" + (am === "1" ? "开" : "关") + " 遮罩=" + Math.round(Number(dim) * 100) + "% 圆角=" + rad + "dp");
+}
+
+async function confirmRun(tip, argStr) {
+  if (argStr.startsWith("bcb ") && !state.recInstalled) {
+    alert("当前槽位未安装 Skyward Recovery，请先在上方「安装 / 更新 Skyward Recovery」刷入镜像。");
+    return;
+  }
+  if (!confirm(tip)) return;
+  await runHelper(argStr.split(" "));
+}
+
+function onZipPick() {
+  const sel = document.getElementById("zip-select").value;
+  if (sel) document.getElementById("zip-path").value = sel;
+}
+
+async function flashPackage() {
+  const path = document.getElementById("zip-path").value.trim();
+  if (!path) { alert("请先选择或输入卡包路径"); return; }
+  if (!state.recInstalled) { alert("当前槽位未安装 Skyward Recovery，请先在上方刷入 Skyward 镜像后再执行 BCB 指令。"); return; }
+  if (!confirm("写入 --update_package=" + path + " 到 misc 并立即重启进 Skyward？")) return;
+  await runHelper(["bcb", "update", path]);
+}
+
+function onRecPick() {
+  const sel = document.getElementById("rec-file-select").value;
+  if (sel) document.getElementById("rec-file-path").value = sel;
+}
+
+function setRecFlashStatus(msg, isErr) {
+  const el = document.getElementById("rec-flash-status");
+  if (!el) return;
+  el.style.display = msg ? "block" : "none";
+  el.style.color = isErr ? "var(--err)" : "var(--ok)";
+  el.textContent = msg;
+}
+
+function extractFlashOk(out) {
+  if (!out) return null;
+  const lines = out.trim().split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].startsWith("FLASH_OK|")) return lines[i];
+  }
+  return null;
+}
+
+async function applyFlashOutput(out, okPrefix, errLabel) {
+  const okLine = extractFlashOk(out);
+  if (okLine) {
+    const [, part, sha, bk] = okLine.split("|");
+    const msg = okPrefix + "！目标分区: " + part + " · SHA-256: " + sha.slice(0, 12) + "... · 原分区已备份: " + bk;
+    setRecFlashStatus(msg, false);
+    log(msg);
+    await loadStatus();
+    return;
+  }
+  if (out) log(out.trim());
+  setRecFlashStatus(errLabel, true);
+}
+
+async function flashRecovery() {
+  const path = document.getElementById("rec-file-path").value.trim();
+  if (!path) { alert("请先选择或输入 Skyward Recovery 的 .img 或 .zip 路径"); return; }
+  if (!confirm("确定将 " + path + " 校验并刷入当前激活槽位吗？\n\n刷入前会自动备份你当前的原分区到 /sdcard/Download/SkywardBackups/。")) return;
+  const btn = document.getElementById("rec-flash-btn");
+  btn.disabled = true;
+  btn.textContent = "正在校验、备份并刷入...";
+  setRecFlashStatus("正在解压/校验 Skyward 签名并写入分区，请勿重启...", false);
+  try {
+    const out = await runHelper(["flash_recovery", path]);
+    await applyFlashOutput(out, "刷入并回读校验成功", "刷入失败或校验未通过，请查看下方执行日志。");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "校验并刷入本地 Skyward (.img / .zip)";
+  }
+}
+
+async function onlinePatchRec() {
+  const codename = document.getElementById("rec-codename").value.trim();
+  const devHint = codename || state.deviceCode || "自动识别";
+  if (!confirm("无需准备刷机包：\n将从 Gitee 下载核心套件 (约 22 MB)，直接提取当前激活槽位的原分区注入 Skyward 并刷入。\n\n目标机型配置: " + devHint + "\n刷入前会自动备份原分区到 /sdcard/Download/SkywardBackups/，继续吗？")) return;
+  const btn = document.getElementById("rec-selfpatch-btn");
+  btn.disabled = true;
+  btn.textContent = "正在联网下载套件并本机修补刷入...";
+  setRecFlashStatus("正在读取套件清单、下载核心组件并实时打包修补原分区，可能需要 15~45 秒，请勿重启...", false);
+  try {
+    let kitUrl = "auto";
+    let wantSha = "";
+    try {
+      const res = await fetch("https://gitee.com/api/v5/repos/fenta666/skyward-themes/contents/kit/manifest.json");
+      if (res.ok) {
+        const meta = await res.json();
+        if (meta && meta.content) {
+          const manifest = JSON.parse(atob(meta.content.replace(/\s/g, "")));
+          if (manifest && manifest.kit_url) kitUrl = String(manifest.kit_url);
+          if (manifest && manifest.sha256) wantSha = String(manifest.sha256);
+        }
+      }
+    } catch (_) {
+      // 清单获取失败时自动回退到助手脚本内置默认 Release 链接
+    }
+    const out = await runHelper(["self_patch_rec", kitUrl, wantSha, codename]);
+    await applyFlashOutput(out, "本机修补并刷入成功", "在线修补或刷入失败，请查看下方执行日志。");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "一键在线获取套件并本机修补刷入（推荐）";
+  }
+}
+
+async function flashFromUrl() {
+  const url = document.getElementById("rec-url").value.trim();
+  if (!/^https?:\/\//i.test(url)) { alert("请输入有效的 http:// 或 https:// 镜像或发布包链接"); return; }
+  if (!confirm("确定从以下链接下载、校验 Skyward 签名并刷入当前激活槽位吗？\n\n" + url + "\n\n刷入前会自动备份原分区到 /sdcard/Download/SkywardBackups/。")) return;
+  const btn = document.getElementById("rec-url-btn");
+  btn.disabled = true;
+  btn.textContent = "正在下载、校验并刷入...";
+  setRecFlashStatus("正在下载并校验镜像，请勿重启...", false);
+  try {
+    const out = await runHelper(["flash_url", url]);
+    await applyFlashOutput(out, "下载并刷入校验成功", "下载或刷入失败，请查看下方执行日志。");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "从链接下载、校验并刷入";
+  }
+}
+
+async function restoreBackup(path) {
+  if (!confirm("确定要将备份镜像恢复到当前槽位吗？\n\n备份文件: " + path)) return;
+  const out = await runHelper(["restore_backup", path]);
+  const okLine = extractFlashOk(out);
+  if (okLine) {
+    const [, part, sha] = okLine.split("|");
+    log("已恢复备份到 " + part + " (SHA-256: " + sha + ")");
+    await loadStatus();
+  } else if (out) {
+    log(out.trim());
+  }
+}
+
+async function backupVendorBoot() {
+  const out = await runHelper(["backup_vendor_boot"]);
+  if (out && out.trim().startsWith("OK|")) {
+    const p = out.trim().split("|");
+    log("备份成功:\n文件: " + p[1] + "\nSHA-256: " + p[2]);
+    loadStatus();
+  }
+}
+
+async function exportLogs() {
+  const out = await runHelper(["export_logs"]);
+  if (out) log("日志已导出:\n" + out.trim());
+}
+
+async function syncSystemTheme() {
+  const out = await runHelper(["sync_system_theme"]);
+  if (!out) return;
+  const line = out.trim();
+  if (line.startsWith("SYS_THEME_OK|")) {
+    const [, dk, acc] = line.split("|");
+    log("已同步 Android 系统主题色:\n模式=" + (dk === "true" ? "深色" : "浅色") + " 强调色=" + acc);
+    loadStatus();
+  } else {
+    log("同步系统主题输出: " + line);
+  }
+}
+
+async function applyTheme(id) {
+  const out = await runHelper(["theme_apply", id]);
+  if (out) { log("Skyward 主题已切换: " + out.trim()); loadStatus(); }
+}
+
+async function importThemeZip() {
+  const path = document.getElementById("zip-path").value.trim();
+  if (!path) { alert("请先在上方选择或输入主题包 (.zip) 路径"); return; }
+  const out = await runHelper(["theme_import", path]);
+  if (out) { log("主题导入结果: " + out.trim()); loadStatus(); }
+}
+
+async function clearWallpaper() {
+  state.wp = "";
+  localStorage.removeItem("sw_wp");
+  applyLocalVisuals();
+  const out = await runHelper(["clear_wallpaper"]);
+  if (out) log("已清除自定义壁纸: " + out.trim());
+}
+
+async function uploadWallpaper(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  log("正在缩放并转换图片为 PNG...");
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = async () => {
+    URL.revokeObjectURL(url);
+    const cv = document.createElement("canvas");
+    let dataUrl = "", b64 = "", bytes = 0;
+    for (const cap of [1600, 1280, 960]) {
+      let cw = img.naturalWidth, ch = img.naturalHeight;
+      if (cw > cap || ch > cap) {
+        const s = cap / Math.max(cw, ch);
+        cw = Math.round(cw * s);
+        ch = Math.round(ch * s);
+      }
+      cv.width = cw; cv.height = ch;
+      cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+      dataUrl = cv.toDataURL("image/png");
+      b64 = dataUrl.split(",")[1];
+      bytes = Math.floor(b64.length * 3 / 4);
+      w = cw; h = ch;
+      if (bytes <= 6 * 1024 * 1024) break;
+    }
+    if (bytes > 8 * 1024 * 1024) {
+      log("图片转换后仍超过 8 MiB 上限 (" + (bytes / 1048576).toFixed(2) + " MiB)，已拒绝写入");
+      return;
+    }
+    state.wp = dataUrl;
+    try { localStorage.setItem("sw_wp", dataUrl); } catch (_) {}
+    applyLocalVisuals();
+    log("校验大小通过: " + w + "x" + h + " (" + Math.round(bytes / 1024) + " KB)，正在写入...");
+    const tmp = "/data/local/tmp/skyward_wp.b64";
+    const chunk = 24000;
+    await ksuExec("rm -f " + shQuote(tmp));
+    for (let i = 0; i < b64.length; i += chunk) {
+      await ksuExec("printf '%s' " + shQuote(b64.slice(i, i + chunk)) + " >> " + shQuote(tmp));
+    }
+    const out = await runHelper(["set_wallpaper_b64", tmp]);
+    if (out) log("壁纸写入并校验通过: " + out.trim());
+  };
+  img.src = url;
+}
+
+async function loadStatus() {
+  const out = await runHelper(["status"]);
+  if (!out) return;
+  const info = {}, zips = [], backups = [], themes = [], recCands = [];
+  for (const line of out.split("\n")) {
+    const idx = line.indexOf("=");
+    if (idx < 0) continue;
+    const k = line.slice(0, idx), v = line.slice(idx + 1).trim();
+    if (k === "ZIP") zips.push(v);
+    else if (k === "BACKUP") backups.push(v);
+    else if (k === "THEME") themes.push(v);
+    else if (k === "REC_CAND") recCands.push(v);
+    else info[k] = v;
+  }
+  state.deviceCode = info.DEVICE || "";
+  if (info.MOD_VERSION) {
+    state.modVersion = info.MOD_VERSION;
+    const vb = document.getElementById("mod-ver-badge");
+    if (vb) vb.textContent = info.MOD_VERSION;
+  }
+  const swAuto = document.getElementById("sw-auto-update");
+  if (swAuto) swAuto.classList.toggle("on", state.autoUpdate);
+  const codeInp = document.getElementById("rec-codename");
+  if (codeInp && state.deviceCode) {
+    codeInp.placeholder = "机型代号留空自动识别（当前设备: " + state.deviceCode + "）";
+  }
+  document.getElementById("info-model").textContent = (info.MODEL || "") + " (" + (info.DEVICE || "") + ")";
+  document.getElementById("info-slot").textContent = info.SLOT || "(non-A/B)";
+  const recEl = document.getElementById("info-rec");
+  const warnEl = document.getElementById("rec-warn");
+  const recRaw = info.REC_INSTALLED || "0|none";
+  state.recInstalled = recRaw.startsWith("1|");
+  if (recRaw.startsWith("1|")) {
+    recEl.textContent = "已安装 (" + recRaw.slice(2) + ")";
+    recEl.style.color = "var(--ok)";
+    warnEl.style.display = "none";
+  } else if (recRaw.startsWith("0|other:")) {
+    const otherPart = recRaw.slice(8);
+    recEl.textContent = "当前槽位未安装 (仅 " + otherPart + ")";
+    recEl.style.color = "var(--err)";
+    warnEl.textContent = "⚠️ 当前激活槽位未检测到 Skyward Recovery，仅另一槽位 (" + otherPart + ") 有安装，请先在下方一键在线修补或选择镜像刷入当前槽位。";
+    warnEl.style.display = "block";
+  } else {
+    recEl.textContent = "未安装 Skyward Recovery";
+    recEl.style.color = "var(--err)";
+    warnEl.textContent = "⚠️ 当前未检测到 Skyward Recovery（可能尚未刷入或已被 OTA 覆盖），无需提前准备刷机包：请在下方直接点击「一键在线获取套件并本机修补刷入」或选择本地镜像刷入。";
+    warnEl.style.display = "block";
+  }
+  const rsel = document.getElementById("rec-file-select");
+  rsel.innerHTML = '<option value="">-- 选择 /sdcard/Download 中的 Skyward (.img / .zip) --</option>';
+  const sortedCands = recCands.slice().sort((a, b) => {
+    const as = /skyward|vendor_boot|recovery/i.test(a) ? 0 : 1;
+    const bs = /skyward|vendor_boot|recovery/i.test(b) ? 0 : 1;
+    return as - bs;
+  });
+  for (const rc of sortedCands) {
+    const [rp, rsz] = rc.split("|");
+    const opt = document.createElement("option");
+    opt.value = rp;
+    const mb = rsz ? " (" + (Number(rsz) / 1048576).toFixed(1) + " MiB)" : "";
+    opt.textContent = rp.split("/").pop() + mb;
+    rsel.appendChild(opt);
+  }
+  document.getElementById("info-sys").textContent = "SDK " + (info.SDK || "?") + " · " + (info.KERNEL || "");
+  if (info.THEME_CFG) {
+    const [tid, lg, am, dim, rad, cw] = info.THEME_CFG.split("|");
+    const wpSz = info.HAS_WP ? Number(info.HAS_WP.split("|")[1] || 0) : 0;
+    const freeMb = info.META_FREE_KB ? (Number(info.META_FREE_KB) / 1024).toFixed(1) + "MB" : "?";
+    document.getElementById("info-theme").textContent =
+      tid + (lg === "1" ? " · 液态玻璃" : "") +
+      (cw === "1" ? " · 壁纸 " + Math.round(wpSz / 1024) + "KB" : "") +
+      " (/metadata 余 " + freeMb + ")";
+  }
+  const sel = document.getElementById("zip-select");
+  sel.innerHTML = '<option value="">-- 从 /sdcard/Download 选择卡包 (.zip) --</option>';
+  for (const z of zips) {
+    const opt = document.createElement("option");
+    opt.value = z; opt.textContent = z.split("/").pop();
+    sel.appendChild(opt);
+  }
+  const bl = document.getElementById("backup-list");
+  bl.innerHTML = "";
+  for (const b of backups) {
+    const [p, sz] = b.split("|");
+    const div = document.createElement("div");
+    div.className = "list-item";
+    div.style.display = "flex";
+    div.style.justifyContent = "space-between";
+    div.style.alignItems = "center";
+    div.style.gap = "8px";
+    const lbl = document.createElement("span");
+    lbl.textContent = p.split("/").pop() + (sz ? " (" + (Number(sz) / 1048576).toFixed(1) + " MiB)" : "");
+    const rbtn = document.createElement("button");
+    rbtn.textContent = "恢复";
+    rbtn.style.padding = "5px 9px";
+    rbtn.style.fontSize = "11px";
+    rbtn.style.whiteSpace = "nowrap";
+    rbtn.onclick = () => restoreBackup(p);
+    div.appendChild(lbl);
+    div.appendChild(rbtn);
+    bl.appendChild(div);
+  }
+  const tl = document.getElementById("theme-list");
+  tl.innerHTML = "";
+  for (const t of themes) {
+    const [tid, tname] = t.split("|");
+    const btn = document.createElement("button");
+    btn.style.marginTop = "8px"; btn.style.width = "100%";
+    btn.textContent = "应用外部主题: " + (tname || tid);
+    btn.onclick = () => applyTheme("custom:" + tid);
+    tl.appendChild(btn);
+  }
+  log("已就绪");
+}
+
+let hubToken = localStorage.getItem("sw_hub_token") || "";
+let hubUser = JSON.parse(localStorage.getItem("sw_hub_user") || "null");
+
+function getHubUrl() {
+  const el = document.getElementById("hub-url");
+  const v = (el && el.value.trim()) || localStorage.getItem("sw_hub_url") || "https://gitee.com/fenta666/skyward-themes";
+  return v.replace(/\/+$/, "");
+}
+
+function parseGiteeRepo(url) {
+  const m = url.match(/^https?:\/\/gitee\.com\/([^\/]+)\/([^\/]+?)(?:\.git|\/raw\/.*|\/blob\/.*)?$/);
+  return m ? { owner: m[1], repo: m[2] } : null;
+}
+
+function saveHubUrl() {
+  localStorage.setItem("sw_hub_url", getHubUrl());
+}
+
+function renderHubAuth() {
+  const el = document.getElementById("hub-url");
+  if (el && !el.value) el.value = localStorage.getItem("sw_hub_url") || "https://gitee.com/fenta666/skyward-themes";
+  const badge = document.getElementById("hub-user-badge");
+  const authBox = document.getElementById("hub-auth-box");
+  const loggedBox = document.getElementById("hub-logged-box");
+  if (hubToken && hubUser) {
+    badge.textContent = "@" + (hubUser.login || hubUser.username);
+    authBox.style.display = "none";
+    loggedBox.style.display = "block";
+  } else {
+    badge.textContent = "未登录";
+    authBox.style.display = "block";
+    loggedBox.style.display = "none";
+  }
+}
+
+async function giteeLogin() {
+  const token = document.getElementById("hub-gitee-token").value.trim();
+  if (!token) { alert("请输入 Gitee 私人令牌"); return; }
+  try {
+    const res = await fetch("https://gitee.com/api/v5/user?access_token=" + encodeURIComponent(token));
+    const data = await res.json();
+    if (!res.ok || !data.login) { log("Gitee 登录失败: " + (data.message || res.status)); return; }
+    hubToken = token;
+    hubUser = { login: data.login, username: data.login, display_name: data.name || data.login };
+    localStorage.setItem("sw_hub_token", hubToken);
+    localStorage.setItem("sw_hub_user", JSON.stringify(hubUser));
+    renderHubAuth();
+    log("已登录 Gitee 账号: @" + hubUser.login);
+    hubLoadThemes();
+  } catch (e) {
+    log("连接 Gitee 失败: " + e.message);
+  }
+}
+
+function hubLogout() {
+  hubToken = ""; hubUser = null;
+  localStorage.removeItem("sw_hub_token");
+  localStorage.removeItem("sw_hub_user");
+  renderHubAuth();
+  hubLoadThemes();
+}
+
+// Minimal Store-mode ZIP builder in pure JS (CRC32 + Local Header + Central Directory)
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function makeZipBytes(entries) {
+  const enc = new TextEncoder();
+  const locals = [], centrals = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nb = enc.encode(name);
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nb.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034B50, true); lv.setUint16(4, 20, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nb.length, true);
+    lh.set(nb, 30);
+    locals.push(lh, data);
+
+    const ch = new Uint8Array(46 + nb.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+    ch.set(nb, 46);
+    centrals.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  const total = offset + cdSize + 22;
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const a of locals) { out.set(a, p); p += a.length; }
+  for (const a of centrals) { out.set(a, p); p += a.length; }
+  out.set(eocd, p);
+  return out;
+}
+
+function u8ToB64(u8) {
+  let s = "";
+  for (let i = 0; i < u8.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+
+async function hubUploadCurrent() {
+  if (!hubToken) { alert("请先使用 Gitee 令牌登录"); return; }
+  const repo = parseGiteeRepo(getHubUrl());
+  if (!repo) { alert("请先填写有效的 Gitee 仓库地址（如 https://gitee.com/用户名/skyward-themes）"); return; }
+  const name = document.getElementById("hub-theme-name").value.trim() || "Skyward Custom";
+  const desc = document.getElementById("hub-theme-desc").value.trim();
+  const slug = name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-") + "-" + String(Date.now()).slice(-4);
+  const base = state.amoled ? "amoled" : (state.darkUi ? "dark" : "light");
+  let toml = `name = "${name.replace(/"/g, "")}"\nauthor = "${hubUser.display_name}"\nversion = "1.0"\nbase = "${base}"\n\n[colors]\naccent = "#D97757"\n\n[metrics]\ncard_radius_dp = ${state.rad}\n`;
+  const entries = [];
+  if (state.wp && state.wp.includes(",")) {
+    toml += `\n[wallpaper]\npath = "wallpaper.png"\ndim = ${(state.dim / 100).toFixed(2)}\n`;
+    const bin = atob(state.wp.split(",")[1]);
+    const wpBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) wpBytes[i] = bin.charCodeAt(i);
+    entries.push({ name: "wallpaper.png", data: wpBytes });
+  }
+  entries.unshift({ name: "theme.toml", data: new TextEncoder().encode(toml) });
+  const zipBytes = makeZipBytes(entries);
+  const zipB64 = u8ToB64(zipBytes);
+  const packPath = "packs/" + slug + ".zip";
+  log("正在上传 " + packPath + " (" + Math.round(zipBytes.length / 1024) + " KB) 到 Gitee...");
+  try {
+    const upRes = await fetch(`https://gitee.com/api/v5/repos/${repo.owner}/${repo.repo}/contents/${packPath}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_token: hubToken, content: zipB64, message: "Add theme " + name })
+    });
+    const upData = await upRes.json();
+    if (!upRes.ok) { log("上传 ZIP 失败: " + (upData.message || upRes.status)); return; }
+
+    // Fetch & update themes.json
+    const idxUrl = `https://gitee.com/api/v5/repos/${repo.owner}/${repo.repo}/contents/themes.json?access_token=${encodeURIComponent(hubToken)}`;
+    const idxRes = await fetch(idxUrl);
+    let idxObj = { version: 1, generated_at: Math.floor(Date.now() / 1000), themes: [] };
+    let idxSha = undefined;
+    if (idxRes.ok) {
+      const meta = await idxRes.json();
+      idxSha = meta.sha;
+      if (meta.content) idxObj = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, "")))));
+    }
+    idxObj.generated_at = Math.floor(Date.now() / 1000);
+    idxObj.themes.unshift({
+      id: slug,
+      name,
+      author: hubUser.display_name,
+      version: "1.0",
+      description: desc,
+      base,
+      bg: base === "light" ? "#FAF9F5" : "#000000",
+      card: base === "light" ? "#FFFFFF" : "#1C1C1C",
+      accent: "#D97757",
+      has_wallpaper: entries.length > 1,
+      download_path: packPath,
+      size_bytes: zipBytes.length
+    });
+    const idxJsonB64 = btoa(unescape(encodeURIComponent(JSON.stringify(idxObj, null, 2))));
+    const putRes = await fetch(`https://gitee.com/api/v5/repos/${repo.owner}/${repo.repo}/contents/themes.json`, {
+      method: idxSha ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_token: hubToken, content: idxJsonB64, sha: idxSha, message: "Update themes.json for " + name })
+    });
+    if (!putRes.ok) {
+      const pe = await putRes.json();
+      log("ZIP 已上传，但更新 themes.json 失败: " + (pe.message || putRes.status));
+      return;
+    }
+    log("已发布到 Gitee 主题仓库: " + packPath);
+    hubLoadThemes();
+  } catch (e) {
+    log("Gitee 上传异常: " + e.message);
+  }
+}
+
+async function hubLoadThemes() {
+  const url = getHubUrl();
+  const hl = document.getElementById("hub-list");
+  if (!url) {
+    hl.innerHTML = '<div class="note">请先输入 Gitee 仓库地址</div>';
+    return;
+  }
+  const q = (document.getElementById("hub-search").value || "").trim().toLowerCase();
+  const repo = parseGiteeRepo(url);
+  try {
+    let data;
+    if (repo) {
+      const tokQ = hubToken ? `?access_token=${encodeURIComponent(hubToken)}` : "";
+      const apiUrl = `https://gitee.com/api/v5/repos/${repo.owner}/${repo.repo}/contents/themes.json${tokQ}`;
+      const res = await fetch(apiUrl);
+      const meta = await res.json();
+      if (!res.ok || !meta.content) throw new Error(meta.message || String(res.status));
+      data = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, "")))));
+    } else {
+      const indexUrl = url.endsWith(".json") ? url : `${url}/api/themes?q=${encodeURIComponent(q)}`;
+      const res = await fetch(indexUrl);
+      data = await res.json();
+    }
+    hl.innerHTML = "";
+    const list = (data.themes || []).filter(t => !q || (t.name + " " + t.author + " " + (t.description || "")).toLowerCase().includes(q));
+    if (!list.length) {
+      hl.innerHTML = '<div class="note">仓库暂无匹配主题</div>';
+      return;
+    }
+    for (const t of list) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.alignItems = "center";
+      row.style.gap = "8px";
+      const szBytes = t.size_bytes || 0;
+      const szText = szBytes < 1024 ? `${szBytes} B` : `${(szBytes / 1024).toFixed(1)} KB`;
+      const meta = document.createElement("div");
+      meta.innerHTML = `<strong style="color:var(--text)">${t.name}</strong> <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${t.accent || "#D97757"};vertical-align:middle;"></span><br><span>作者: ${t.author} · ${szText}</span>`;
+      const btns = document.createElement("div");
+      btns.style.display = "flex"; btns.style.gap = "6px";
+      const dlBtn = document.createElement("button");
+      dlBtn.textContent = "下载应用";
+      dlBtn.style.padding = "6px 10px"; dlBtn.style.fontSize = "12px";
+      dlBtn.onclick = () => hubDownloadAndInstall(t.id, t.name, repo, t.download_path, url, dlBtn);
+      btns.appendChild(dlBtn);
+      row.appendChild(meta);
+      row.appendChild(btns);
+      hl.appendChild(row);
+    }
+  } catch (e) {
+    hl.innerHTML = '<div class="note">读取仓库失败 (' + e.message + ')</div>';
+  }
+}
+
+function setHubStatus(msg, isErr) {
+  const st = document.getElementById("hub-status");
+  if (!st) return;
+  st.style.display = msg ? "block" : "none";
+  st.style.color = isErr ? "var(--err)" : "var(--ok)";
+  st.textContent = msg;
+}
+
+async function hubDownloadAndInstall(id, name, repo, dlPath, baseUrl, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "下载中..."; }
+  setHubStatus("正在下载并安装主题「" + name + "」...", false);
+  try {
+    log("正在下载主题: " + name + " ...");
+    let buf;
+    if (repo && dlPath) {
+      const tokQ = hubToken ? `?access_token=${encodeURIComponent(hubToken)}` : "";
+      const res = await fetch(`https://gitee.com/api/v5/repos/${repo.owner}/${repo.repo}/contents/${dlPath}${tokQ}`);
+      const meta = await res.json();
+      if (!res.ok || !meta.content) {
+        const msg = "下载失败: " + (meta.message || res.status);
+        log(msg);
+        setHubStatus(msg, true);
+        if (btn) { btn.disabled = false; btn.textContent = "重试"; }
+        return;
+      }
+      const bin = atob(meta.content.replace(/\s/g, ""));
+      buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    } else {
+      const res = await fetch(`${baseUrl}/api/themes/${id}/download`);
+      if (!res.ok) {
+        const msg = "下载失败: HTTP " + res.status;
+        log(msg);
+        setHubStatus(msg, true);
+        if (btn) { btn.disabled = false; btn.textContent = "重试"; }
+        return;
+      }
+      buf = new Uint8Array(await res.arrayBuffer());
+    }
+    const b64 = u8ToB64(buf);
+    const tmp = "/data/local/tmp/skyward_hub_dl.b64";
+    const chunk = 24000;
+    await ksuExec("rm -f " + shQuote(tmp));
+    for (let i = 0; i < b64.length; i += chunk) {
+      const wr = await ksuExec("printf '%s' " + shQuote(b64.slice(i, i + chunk)) + " >> " + shQuote(tmp));
+      if (wr && wr.errno !== 0) throw new Error(wr.stderr || "写入临时文件失败");
+    }
+    const out = await runHelper(["theme_install_b64", id, tmp]);
+    if (out) {
+      log("仓库主题已安装并应用: " + out.trim());
+      setHubStatus("已安装并应用「" + name + "」，重启进入 Recovery 后生效。", false);
+      if (btn) { btn.disabled = false; btn.textContent = "已应用 ✓"; }
+      loadStatus();
+    } else {
+      const msg = "安装脚本执行失败，请查看下方日志详情";
+      setHubStatus(msg, true);
+      if (btn) { btn.disabled = false; btn.textContent = "重试"; }
+    }
+  } catch (e) {
+    const msg = "下载应用失败: " + e.message;
+    log(msg);
+    setHubStatus(msg, true);
+    if (btn) { btn.disabled = false; btn.textContent = "重试"; }
+  }
+}
+
+async function hubDeleteTheme(id) {
+  if (!confirm("确定从服务器删除此主题？")) return;
+  try {
+    const res = await fetch(getHubUrl() + "/api/themes/" + id, {
+      method: "DELETE",
+      headers: { "Authorization": "Bearer " + hubToken }
+    });
+    if (res.ok) { log("已删除主题 " + id); hubLoadThemes(); }
+  } catch (e) { log("删除失败: " + e.message); }
+}
+
+function normVer(v) {
+  return String(v || "").trim().replace(/^[vV]/, "");
+}
+
+function toggleAutoUpdate() {
+  state.autoUpdate = !state.autoUpdate;
+  localStorage.setItem("sw_auto_update", state.autoUpdate ? "1" : "0");
+  const sw = document.getElementById("sw-auto-update");
+  if (sw) sw.classList.toggle("on", state.autoUpdate);
+  if (state.autoUpdate && state.remoteMod && state.modVersion && normVer(state.remoteMod.version) !== normVer(state.modVersion)) {
+    performModuleUpdate(true);
+  }
+}
+
+async function fetchGiteeLatestModule() {
+  try {
+    const res = await fetch("https://gitee.com/api/v5/repos/fenta666/skyward-themes/contents/kit/manifest.json");
+    if (res.ok) {
+      const meta = await res.json();
+      if (meta && meta.content) {
+        const m = JSON.parse(atob(meta.content.replace(/\s/g, "")));
+        if (m && m.module_version && m.module_url) {
+          return {
+            version: String(m.module_version),
+            url: String(m.module_url),
+            sha256: m.module_sha256 ? String(m.module_sha256) : "",
+            notes: m.module_notes ? String(m.module_notes) : ""
+          };
+        }
+      }
+    }
+  } catch (_) {}
+  const relRes = await fetch("https://gitee.com/api/v5/repos/fenta666/skyward/releases/latest");
+  if (!relRes.ok) throw new Error("Gitee API HTTP " + relRes.status);
+  const rel = await relRes.json();
+  const asset = (rel.assets || []).find(a => a && a.name === "skyward-ksu-helper.zip" && a.browser_download_url);
+  if (!rel.tag_name || !asset) throw new Error("未在最新 Release 中找到 skyward-ksu-helper.zip");
+  return {
+    version: String(rel.tag_name),
+    url: String(asset.browser_download_url),
+    sha256: "",
+    notes: String(rel.body || "").slice(0, 260)
+  };
+}
+
+function extractUpdateOk(out) {
+  if (!out) return null;
+  const lines = out.trim().split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].startsWith("UPDATE_OK|")) return lines[i];
+  }
+  return null;
+}
+
+async function checkModuleUpdate(manual) {
+  const msgEl = document.getElementById("mod-update-msg");
+  const notesEl = document.getElementById("mod-update-notes");
+  const btn = document.getElementById("mod-update-btn");
+  const rebootBtn = document.getElementById("mod-reboot-btn");
+  const checkBtn = document.getElementById("mod-check-btn");
+  if (manual && checkBtn) {
+    checkBtn.disabled = true;
+    checkBtn.textContent = "检查中...";
+  }
+  msgEl.style.color = "var(--muted)";
+  msgEl.textContent = "正在检查 Gitee 最新模块版本...";
+  try {
+    const remote = await fetchGiteeLatestModule();
+    state.remoteMod = remote;
+    const localVer = state.modVersion || "";
+    if (localVer && normVer(remote.version) === normVer(localVer)) {
+      localStorage.removeItem("sw_updated_to_ver");
+      msgEl.style.color = "var(--ok)";
+      msgEl.textContent = "当前模块已是最新版本 (" + localVer + ")";
+      notesEl.textContent = "";
+      notesEl.style.display = "none";
+      btn.disabled = false;
+      btn.textContent = "手动更新 / 重装";
+      rebootBtn.style.display = "none";
+      return;
+    }
+    notesEl.textContent = remote.notes || "";
+    notesEl.style.display = remote.notes ? "block" : "none";
+    if (localStorage.getItem("sw_updated_to_ver") === remote.version) {
+      msgEl.style.color = "var(--ok)";
+      msgEl.textContent = "✅ 已安装新版本 " + remote.version + "（当前运行 " + (localVer || "旧版") + "），重启手机后生效";
+      btn.disabled = false;
+      btn.textContent = "重新安装 " + remote.version;
+      rebootBtn.style.display = "inline-flex";
+      return;
+    }
+    msgEl.style.color = "var(--accent)";
+    msgEl.textContent = "发现模块新版本：" + (localVer || "未知") + " → " + remote.version;
+    btn.disabled = false;
+    btn.textContent = "手动更新到 " + remote.version;
+    rebootBtn.style.display = "none";
+    if (state.autoUpdate && !manual && sessionStorage.getItem("sw_auto_tried_ver") !== remote.version) {
+      sessionStorage.setItem("sw_auto_tried_ver", remote.version);
+      await performModuleUpdate(true);
+    }
+  } catch (e) {
+    msgEl.style.color = "var(--err)";
+    msgEl.textContent = "检查更新失败：" + e.message;
+  } finally {
+    if (checkBtn) {
+      checkBtn.disabled = false;
+      checkBtn.textContent = "检查更新";
+    }
+  }
+}
+
+async function manualUpdateModule() {
+  if (state.modUpdating) return;
+  const msgEl = document.getElementById("mod-update-msg");
+  const btn = document.getElementById("mod-update-btn");
+  btn.disabled = true;
+  btn.textContent = "正在获取最新版本...";
+  try {
+    const remote = await fetchGiteeLatestModule();
+    state.remoteMod = remote;
+    const localVer = state.modVersion || "";
+    if (localVer && normVer(remote.version) === normVer(localVer)) {
+      if (!confirm("当前模块已是最新版本 (" + remote.version + ")，是否仍重新下载并覆盖安装？")) {
+        btn.disabled = false;
+        btn.textContent = "手动更新 / 重装";
+        return;
+      }
+    }
+    await performModuleUpdate(false);
+  } catch (e) {
+    msgEl.style.color = "var(--err)";
+    msgEl.textContent = "获取更新失败：" + e.message;
+    btn.disabled = false;
+    btn.textContent = "手动更新模块";
+  }
+}
+
+async function performModuleUpdate(isAuto) {
+  if (state.modUpdating || !state.remoteMod) return;
+  const remote = state.remoteMod;
+  const msgEl = document.getElementById("mod-update-msg");
+  const btn = document.getElementById("mod-update-btn");
+  const rebootBtn = document.getElementById("mod-reboot-btn");
+  state.modUpdating = true;
+  btn.disabled = true;
+  btn.textContent = isAuto ? "正在自动更新..." : "正在下载并安装...";
+  msgEl.style.color = "var(--accent)";
+  msgEl.textContent = (isAuto ? "检测到 Gitee 版本不同，正在自动更新模块到 " : "正在下载并安装模块 ") + remote.version + "...";
+  try {
+    const out = await runHelper(["self_update_module", remote.url, remote.sha256 || ""]);
+    const okLine = extractUpdateOk(out);
+    if (okLine) {
+      const [, newVer, method] = okLine.split("|");
+      localStorage.setItem("sw_updated_to_ver", remote.version);
+      msgEl.style.color = "var(--ok)";
+      msgEl.textContent = "✅ 模块已更新至 " + newVer + "（" + method + "），重启手机后生效";
+      btn.disabled = false;
+      btn.textContent = "重新安装 " + newVer;
+      rebootBtn.style.display = "inline-flex";
+      log("模块更新成功: " + newVer + " (" + method + ")");
+    } else {
+      msgEl.style.color = "var(--err)";
+      msgEl.textContent = "模块更新失败，请查看下方执行日志后重试";
+      btn.disabled = false;
+      btn.textContent = "重试手动更新";
+    }
+  } finally {
+    state.modUpdating = false;
+  }
+}
+
+async function rebootSystemForUpdate() {
+  if (!confirm("模块已更新完成，确定立即重启手机以生效吗？")) return;
+  await runHelper(["reboot", "system"]);
+}
+
+applyLocalVisuals();
+renderHubAuth();
+loadStatus().then(() => {
+  if (!state.modChecked) {
+    state.modChecked = true;
+    checkModuleUpdate(false);
+  }
+});
+hubLoadThemes();
+</script>
+</body>
+</html>
