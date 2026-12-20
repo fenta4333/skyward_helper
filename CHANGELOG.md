@@ -1,5 +1,8 @@
 # 更新日志 (Changelog)
 
+## v1.2.8
+- **兼容 KernelSU / SukiSU Nova 不可变 Release 规范**：基于开启 Release immutability 后的仓库重新发布 `v1.2.8`，并同步明确实机验证机型为 **一加 6 尊享版 (`PMB110` / `OP64D7L1`)**。
+
 ## v1.2.7
 - **新增管理器列表云端更新 (`updateJson`)**：接入 GitHub `updateJson` 与 `module.json` 元数据，支持在 KernelSU / SukiSU Nova / KernelSU Next / APatch / Magisk 模块列表中直接检测云端新版本并更新。
 - **完善风险声明、机型适配列表与救砖指南**：在 `README.md` 与 `module.prop` 中补充严格的分区刷写风险提示、已适配机型明细及 Fastboot / `mtkclient` / 9008 救砖步骤。
