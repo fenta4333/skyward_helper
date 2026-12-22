@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
 schemaVersion: 1
 id: skyward_helper
-name: Skyward Recovery 助手
-summary: WebUI helper for Skyward Recovery (supports updateJson, live patching, BCB & themes). WARNING: Flashes vendor_boot/recovery partitions.
+name: "Skyward Recovery 助手"
+summary: "WebUI helper for Skyward Recovery (supports updateJson, live patching, BCB & themes). WARNING: Flashes vendor_boot/recovery partitions."
 description: README.md
 license: AGPL-3.0-only
 homepage: https://github.com/fenta4333/skyward_helper
