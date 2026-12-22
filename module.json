@@ -1,8 +1,8 @@
 {
   "id": "skyward_helper",
   "name": "Skyward Recovery 助手",
-  "version": "v1.2.9",
-  "versionCode": 129,
+  "version": "v1.3.0",
+  "versionCode": 130,
   "author": "Skyward",
   "description": "Skyward Recovery WebUI 助手：支持 KernelSU / SukiSU Nova / KernelSU Next / APatch / Magisk 管理器列表直接检测与更新，提供在线套件本机修补、分区备份与恢复、BCB 指令及主题管理。",
   "license": "AGPL-3.0-only",

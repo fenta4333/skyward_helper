@@ -367,6 +367,20 @@
     <input type="text" id="rec-file-path" placeholder="或输入本地镜像/压缩包路径，如 /sdcard/Download/skyward-OP64D7L1-vendor_boot.zip">
     <button id="rec-flash-btn" style="width:100%;" onclick="flashRecovery()">校验并刷入本地 Skyward (.img / .zip)</button>
     <div id="rec-flash-status" class="note" style="display:none;margin-top:8px;"></div>
+    <div id="rec-patched-actions" style="display:none;margin-top:8px;">
+      <select id="rec-save-preset" onchange="onSavePresetChange()">
+        <option value="/sdcard/Download/SkywardBackups">保存到 /sdcard/Download/SkywardBackups（默认）</option>
+        <option value="/sdcard/Download">保存到 /sdcard/Download（下载目录）</option>
+        <option value="/sdcard/Documents">保存到 /sdcard/Documents（文档目录）</option>
+        <option value="/sdcard">保存到 /sdcard（内部存储根目录）</option>
+        <option value="__custom__">自定义保存目录 / 文件路径...</option>
+      </select>
+      <input type="text" id="rec-save-dir" value="/sdcard/Download/SkywardBackups" placeholder="输入内部存储目录或 .img 完整路径，如 /sdcard/Download">
+      <div class="btn-grid">
+        <button class="ok" id="rec-save-patched-btn" onclick="savePatchedToStorage()">保存到选定位置</button>
+        <button class="primary" id="rec-share-patched-btn" onclick="sharePatchedSystem()">系统分享 (微信 / QQ 等)</button>
+      </div>
+    </div>
     <div class="note">无需提前下载刷机包：方式一会在手机端下载最小核心套件 (skyward-kit.zip)，直接提取当前系统官方分区并无损注入 Skyward；所有刷入均先自动备份原分区到 SkywardBackups，刷完自动回读校验 SHA-256。</div>
   </div>
 
@@ -693,16 +707,74 @@ function extractFlashOk(out) {
 
 async function applyFlashOutput(out, okPrefix, errLabel) {
   const okLine = extractFlashOk(out);
+  const patchedActions = document.getElementById("rec-patched-actions");
   if (okLine) {
     const [, part, sha, bk] = okLine.split("|");
+    const hasPatched = (out || "").split(/\r?\n/).some((l) => l.startsWith("PATCHED_READY|"));
+    if (patchedActions) patchedActions.style.display = hasPatched ? "block" : "none";
     const msg = okPrefix + "！目标分区: " + part + " · SHA-256: " + sha.slice(0, 12) + "... · 原分区已备份: " + bk;
     setRecFlashStatus(msg, false);
     log(msg);
     await loadStatus();
     return;
   }
+  if (patchedActions) patchedActions.style.display = "none";
   if (out) log(out.trim());
   setRecFlashStatus(errLabel, true);
+}
+
+function onSavePresetChange() {
+  const sel = document.getElementById("rec-save-preset").value;
+  const input = document.getElementById("rec-save-dir");
+  if (sel === "__custom__") {
+    input.focus();
+    input.select();
+  } else {
+    input.value = sel;
+  }
+}
+
+async function savePatchedToStorage() {
+  const btn = document.getElementById("rec-save-patched-btn");
+  const targetDir = document.getElementById("rec-save-dir").value.trim() || "/sdcard/Download/SkywardBackups";
+  btn.disabled = true;
+  btn.textContent = "正在保存...";
+  try {
+    const out = await runHelper(["save_patched_img", targetDir]);
+    const line = (out || "").split(/\r?\n/).find((l) => l.startsWith("SAVED_PATCHED|"));
+    if (line) {
+      const dst = line.split("|")[1];
+      const msg = "已保存到内部存储: " + dst;
+      setRecFlashStatus(msg, false);
+      log(msg);
+    } else {
+      setRecFlashStatus("保存到内部存储失败，请查看下方日志。", true);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "保存到选定位置";
+  }
+}
+
+async function sharePatchedSystem() {
+  const btn = document.getElementById("rec-share-patched-btn");
+  btn.disabled = true;
+  btn.textContent = "正在调起分享...";
+  try {
+    const out = await runHelper(["share_patched_img"]);
+    const line = (out || "").split(/\r?\n/).find((l) => l.startsWith("SHARED_PATCHED|"));
+    if (line) {
+      const dst = line.split("|")[1];
+      const msg = "已调起系统分享（支持微信 / QQ 等），镜像同时位于: " + dst;
+      setRecFlashStatus(msg, false);
+      log(msg);
+    } else {
+      setRecFlashStatus("调起系统分享失败，请先保存到内部存储后手动分享。", true);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "系统分享 (微信 / QQ 等)";
+  }
 }
 
 async function flashRecovery() {

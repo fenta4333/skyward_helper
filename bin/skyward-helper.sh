@@ -581,11 +581,87 @@ case "$CMD" in
             --mono "$kit_dir/fonts/KirkMono-Regular.ttf" \
             --mono-license "$kit_dir/fonts/KirkMono-OFL.txt" \
             --out "$out_img" >&2 || rc=$?
+        last_img="/data/local/tmp/skyward_last_patched.img"
+        last_meta="/data/local/tmp/skyward_last_patched.meta"
         if [ "$rc" -eq 0 ]; then
+            cp -f "$out_img" "$last_img" && printf '%s\n' "skyward_patched_${base}${slot}-${ts}.img" > "$last_meta"
             write_boot_partition "$out_img" 1 "$bk" || rc=$?
         fi
         rm -rf "$kit_dir" "$out_img"
+        if [ "$rc" -eq 0 ] && [ -s "$last_img" ]; then
+            echo "PATCHED_READY|$last_img|skyward_patched_${base}${slot}-${ts}.img"
+        fi
         exit $rc
+        ;;
+    save_patched_img)
+        last_img="/data/local/tmp/skyward_last_patched.img"
+        last_meta="/data/local/tmp/skyward_last_patched.meta"
+        [ -s "$last_img" ] || { echo "未找到最近修补生成的镜像，请先执行一次本机修补" >&2; exit 1; }
+        fname=""
+        [ ! -f "$last_meta" ] || fname="$(head -n1 "$last_meta" | tr -d '\r\n')"
+        [ -n "$fname" ] || fname="skyward_patched_$(date +%Y%m%d-%H%M%S).img"
+        fname="$(basename "$fname" | tr -cd 'A-Za-z0-9._-')"
+        [ -n "$fname" ] || fname="skyward_patched.img"
+        user_path="$ARG"
+        case "$user_path" in
+            "")
+                mkdir -p "$BACKUP_DIR"
+                dst="$BACKUP_DIR/$fname"
+                ;;
+            *.img)
+                mkdir -p "$(dirname "$user_path")" || { echo "无法创建目标目录: $(dirname "$user_path")" >&2; exit 1; }
+                dst="$user_path"
+                ;;
+            *)
+                user_path="${user_path%/}"
+                mkdir -p "$user_path" || { echo "无法创建目标目录: $user_path" >&2; exit 1; }
+                dst="$user_path/$fname"
+                ;;
+        esac
+        cp -f "$last_img" "$dst" || { echo "保存到内部存储失败: $dst" >&2; exit 1; }
+        sync
+        real_dst="$dst"
+        case "$real_dst" in
+            /sdcard/*) real_dst="/storage/emulated/0/${real_dst#/sdcard/}" ;;
+        esac
+        cmd media_scanner scan "$real_dst" >/dev/null 2>&1 || true
+        am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$real_dst" >/dev/null 2>&1 || true
+        echo "SAVED_PATCHED|$dst"
+        ;;
+    share_patched_img)
+        last_img="/data/local/tmp/skyward_last_patched.img"
+        last_meta="/data/local/tmp/skyward_last_patched.meta"
+        [ -s "$last_img" ] || { echo "未找到最近修补生成的镜像，请先执行一次本机修补" >&2; exit 1; }
+        fname=""
+        [ ! -f "$last_meta" ] || fname="$(head -n1 "$last_meta" | tr -d '\r\n')"
+        [ -n "$fname" ] || fname="skyward_patched_$(date +%Y%m%d-%H%M%S).img"
+        fname="$(basename "$fname" | tr -cd 'A-Za-z0-9._-')"
+        mkdir -p "$BACKUP_DIR"
+        dst="$BACKUP_DIR/$fname"
+        if [ ! -s "$dst" ]; then
+            cp -f "$last_img" "$dst" || { echo "写入共享目录失败: $dst" >&2; exit 1; }
+            sync
+        fi
+        real_dst="/storage/emulated/0/Download/SkywardBackups/$fname"
+        cmd media_scanner scan "$real_dst" >/dev/null 2>&1 || true
+        am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$real_dst" >/dev/null 2>&1 || true
+        media_id=""
+        for _i in 1 2 3; do
+            media_id="$(content query --uri content://media/external/file --projection _id --where "_data='$real_dst'" 2>/dev/null | sed -n 's/.*_id=\([0-9][0-9]*\).*/\1/p' | head -n1)"
+            [ -n "$media_id" ] && break
+            sleep 1
+        done
+        if [ -n "$media_id" ]; then
+            share_uri="content://media/external/file/$media_id"
+        else
+            share_uri="file://$real_dst"
+        fi
+        am start --user 0 -a android.intent.action.SEND -t "application/octet-stream" \
+            --eu android.intent.extra.STREAM "$share_uri" \
+            --es android.intent.extra.SUBJECT "$fname" \
+            --es android.intent.extra.TITLE "分享 Skyward 修补镜像" \
+            --grant-read-uri-permission >/dev/null 2>&1 || { echo "调起系统分享面板失败" >&2; exit 1; }
+        echo "SHARED_PATCHED|$dst|$share_uri"
         ;;
     self_update_module)
         # Usage: self_update_module <zip_url> [expected_sha256]
@@ -863,7 +939,7 @@ EOF
         echo "HUB_INSTALLED|custom:${safe_name}"
         ;;
     *)
-        echo "用法: $0 {verify_rec|status|reboot|bcb|flash_recovery|flash_url|self_patch_rec|restore_backup|backup_vendor_boot|export_logs|theme_import|theme_apply|theme_config|set_wallpaper_b64|clear_wallpaper|sync_system_theme|theme_install_b64}" >&2
+        echo "用法: $0 {verify_rec|status|reboot|bcb|flash_recovery|flash_url|self_patch_rec|save_patched_img|share_patched_img|restore_backup|backup_vendor_boot|export_logs|theme_import|theme_apply|theme_config|set_wallpaper_b64|clear_wallpaper|sync_system_theme|theme_install_b64}" >&2
         exit 1
         ;;
 esac
