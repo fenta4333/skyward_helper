@@ -440,6 +440,7 @@ case "$CMD" in
             recovery) reboot recovery ;;
             bootloader) reboot bootloader ;;
             fastbootd) reboot fastboot ;;
+            brom) reboot brom ;;
             system) reboot ;;
             *) echo "未知重启目标: $ARG" >&2; exit 1 ;;
         esac

@@ -1,5 +1,8 @@
 # 更新日志 (Changelog)
 
+## v1.2.9
+- **WebUI 快速重启新增「进 BROM」**：替换/替代面向高通 EDL 的入口，在 WebUI「快速重启」面板与 `skyward-helper.sh` 中新增 `reboot brom` 支持，适配联发科 BROM 深刷场景。
+
 ## v1.2.8
 - **兼容 KernelSU / SukiSU Nova 不可变 Release 规范**：基于开启 Release immutability 后的仓库重新发布 `v1.2.8`，并同步明确实机验证机型为 **一加 6 尊享版 (`PMB110` / `OP64D7L1`)**。
 

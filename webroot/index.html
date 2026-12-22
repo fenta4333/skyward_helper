@@ -475,10 +475,11 @@
         快速重启
       </div>
     </div>
-    <div class="btn-grid-3">
+    <div class="btn-grid">
       <button class="primary" onclick="confirmRun('确定立即重启进入 Skyward Recovery 吗？', 'reboot recovery')">进 Recovery</button>
       <button onclick="confirmRun('确定重启进入 fastbootd 吗？', 'reboot fastbootd')">进 fastbootd</button>
       <button onclick="confirmRun('确定重启进入 Bootloader 吗？', 'reboot bootloader')">进 Bootloader</button>
+      <button class="warn" onclick="confirmRun('确定重启进入 BROM 深刷模式吗？（若当前内核不支持软件触发 BROM，请关机后按住音量键插线进入）', 'reboot brom')">进 BROM</button>
     </div>
   </div>
 
