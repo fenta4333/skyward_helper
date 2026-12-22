@@ -12,6 +12,7 @@ DEFAULT_KIT_URL="https://gitee.com/fenta666/skyward/releases/download/v1.2.3/sky
 DEFAULT_KIT_SHA256="2fee6a3358267d02ba580e0ceb3fa8ae0529a1df99741233799c072d1eb56082"
 MISC="/dev/block/by-name/misc"
 BACKUP_DIR="/sdcard/Download/SkywardBackups"
+PATCHED_DIR="/sdcard/Download/SkywardPatched"
 LOG_DIR="/sdcard/Download/SkywardLogs"
 SFILE="/metadata/skyward/settings.json"
 WP_FILE="/metadata/skyward/wallpaper.png"
@@ -605,8 +606,8 @@ case "$CMD" in
         user_path="$ARG"
         case "$user_path" in
             "")
-                mkdir -p "$BACKUP_DIR"
-                dst="$BACKUP_DIR/$fname"
+                mkdir -p "$PATCHED_DIR"
+                dst="$PATCHED_DIR/$fname"
                 ;;
             *.img)
                 mkdir -p "$(dirname "$user_path")" || { echo "无法创建目标目录: $(dirname "$user_path")" >&2; exit 1; }
@@ -636,13 +637,13 @@ case "$CMD" in
         [ ! -f "$last_meta" ] || fname="$(head -n1 "$last_meta" | tr -d '\r\n')"
         [ -n "$fname" ] || fname="skyward_patched_$(date +%Y%m%d-%H%M%S).img"
         fname="$(basename "$fname" | tr -cd 'A-Za-z0-9._-')"
-        mkdir -p "$BACKUP_DIR"
-        dst="$BACKUP_DIR/$fname"
+        mkdir -p "$PATCHED_DIR"
+        dst="$PATCHED_DIR/$fname"
         if [ ! -s "$dst" ]; then
             cp -f "$last_img" "$dst" || { echo "写入共享目录失败: $dst" >&2; exit 1; }
             sync
         fi
-        real_dst="/storage/emulated/0/Download/SkywardBackups/$fname"
+        real_dst="/storage/emulated/0/Download/SkywardPatched/$fname"
         cmd media_scanner scan "$real_dst" >/dev/null 2>&1 || true
         am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$real_dst" >/dev/null 2>&1 || true
         media_id=""

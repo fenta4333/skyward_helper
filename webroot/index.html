@@ -369,13 +369,13 @@
     <div id="rec-flash-status" class="note" style="display:none;margin-top:8px;"></div>
     <div id="rec-patched-actions" style="display:none;margin-top:8px;">
       <select id="rec-save-preset" onchange="onSavePresetChange()">
-        <option value="/sdcard/Download/SkywardBackups">保存到 /sdcard/Download/SkywardBackups（默认）</option>
+        <option value="/sdcard/Download/SkywardPatched">保存到 /sdcard/Download/SkywardPatched（默认，与备份隔离）</option>
         <option value="/sdcard/Download">保存到 /sdcard/Download（下载目录）</option>
         <option value="/sdcard/Documents">保存到 /sdcard/Documents（文档目录）</option>
         <option value="/sdcard">保存到 /sdcard（内部存储根目录）</option>
         <option value="__custom__">自定义保存目录 / 文件路径...</option>
       </select>
-      <input type="text" id="rec-save-dir" value="/sdcard/Download/SkywardBackups" placeholder="输入内部存储目录或 .img 完整路径，如 /sdcard/Download">
+      <input type="text" id="rec-save-dir" value="/sdcard/Download/SkywardPatched" placeholder="输入内部存储目录或 .img 完整路径，如 /sdcard/Download/SkywardPatched">
       <div class="btn-grid">
         <button class="ok" id="rec-save-patched-btn" onclick="savePatchedToStorage()">保存到选定位置</button>
         <button class="primary" id="rec-share-patched-btn" onclick="sharePatchedSystem()">系统分享 (微信 / QQ 等)</button>
@@ -736,7 +736,7 @@ function onSavePresetChange() {
 
 async function savePatchedToStorage() {
   const btn = document.getElementById("rec-save-patched-btn");
-  const targetDir = document.getElementById("rec-save-dir").value.trim() || "/sdcard/Download/SkywardBackups";
+  const targetDir = document.getElementById("rec-save-dir").value.trim() || "/sdcard/Download/SkywardPatched";
   btn.disabled = true;
   btn.textContent = "正在保存...";
   try {
