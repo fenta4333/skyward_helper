@@ -1,5 +1,8 @@
 # 更新日志 (Changelog)
 
+## v1.3.4
+- **修复 `skyward-pack` 解包 ramdisk 报 `Error: lz4 decode / BlockTooBig`**：在 `skyward-bootimg` 中新增原生 `0x184C2102` legacy LZ4 解码器，支持大于 8 MiB 的压缩块与拼接流，并将编码分块从 8 MiB 调整为 4 MiB 以兼容所有解码器。
+
 ## v1.3.3
 - **修复 WebUI 更新说明中文乱码**：`onlinePatchRec` 与 `fetchGiteeLatestModule` 解析 Gitee API Base64 内容时改用 UTF-8 解码，修复 `module_notes` 显示为 Latin-1 乱码的问题。
 
