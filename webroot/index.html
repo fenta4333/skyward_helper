@@ -810,7 +810,7 @@ async function onlinePatchRec() {
       if (res.ok) {
         const meta = await res.json();
         if (meta && meta.content) {
-          const manifest = JSON.parse(atob(meta.content.replace(/\s/g, "")));
+          const manifest = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, "")))));
           if (manifest && manifest.kit_url) kitUrl = String(manifest.kit_url);
           if (manifest && manifest.sha256) wantSha = String(manifest.sha256);
         }
@@ -1409,7 +1409,7 @@ async function fetchGiteeLatestModule() {
     if (res.ok) {
       const meta = await res.json();
       if (meta && meta.content) {
-        const m = JSON.parse(atob(meta.content.replace(/\s/g, "")));
+        const m = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, "")))));
         if (m && m.module_version && m.module_url) {
           return {
             version: String(m.module_version),

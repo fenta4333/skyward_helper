@@ -1,5 +1,8 @@
 # 更新日志 (Changelog)
 
+## v1.3.3
+- **修复 WebUI 更新说明中文乱码**：`onlinePatchRec` 与 `fetchGiteeLatestModule` 解析 Gitee API Base64 内容时改用 UTF-8 解码，修复 `module_notes` 显示为 Latin-1 乱码的问题。
+
 ## v1.3.2
 - **新增真我 GT Neo5 240W (`RMX3708` / `RE5860`) 适配（待真机验证）**：内置套件新增 `devices/RE5860.toml`（realme UI 7.0 `RMX3708_16.0.5.1320(CN01)`，独立 `recovery` 分区、`oplus_bsp_tp_tcm_S3910` 触控、`qca_cld3_qca6490` Wi-Fi、HIDL `@1.4` `wpa_supplicant`）。
 - **修复双分区机型（同时存在 `recovery` 与 `vendor_boot`）一键修补选错分区问题**：`backup_vendor_boot` 与 `self_patch_rec` 改为优先选择 `recovery`，不存在时再回退至 `vendor_boot`。
