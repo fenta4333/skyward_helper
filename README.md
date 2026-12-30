@@ -43,6 +43,7 @@
 | 品牌 | 型号 | 代号 | SoC | 适配分区 / 系统状态 |
 | :--- | :--- | :--- | :--- | :--- |
 | OnePlus | 一加 6 尊享版 (`PMB110`) | `OP64D7L1` | MediaTek Dimensity (`mt6993`) | 已实机验证 ColorOS `17.2.200` / `17.2.300`；已修复 OLED 低亮度发紫问题 |
+| realme | 真我 GT Neo5 240W (`RMX3708`) | `RE5860` | Snapdragon 8+ Gen 1 (`taro`) | 独立 `recovery` 分区；已按 realme UI 7.0 (`16.0.5.1320`) 固件适配，待真机验证 |
 
 ### 已有设备配置适配列表（源自 Skyward 主仓库 `devices/*.toml`）
 以下机型在 Skyward 主项目中有对应配置定义（刷写前请确认对应机型的构建套件与系统版本匹配）：

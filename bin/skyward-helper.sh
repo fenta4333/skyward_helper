@@ -8,8 +8,8 @@ BIN_DIR="$(cd "${0%/*}" 2>/dev/null && pwd || echo "${0%/*}")"
 MOD_DIR="$(cd "${BIN_DIR}/.." 2>/dev/null && pwd || echo "${BIN_DIR}/..")"
 MOD_PROP="${MOD_DIR}/module.prop"
 PACK_BIN="${BIN_DIR}/skyward-pack"
-DEFAULT_KIT_URL="https://gitee.com/fenta666/skyward/releases/download/v1.2.3/skyward-kit.zip"
-DEFAULT_KIT_SHA256="2fee6a3358267d02ba580e0ceb3fa8ae0529a1df99741233799c072d1eb56082"
+DEFAULT_KIT_URL="https://github.com/fenta4333/skyward_helper/releases/download/v1.3.2/skyward-kit.zip"
+DEFAULT_KIT_SHA256="840510f671fca5e4e64fb9a598188d118c154bca3fd8cce203992753211dbc8b"
 MISC="/dev/block/by-name/misc"
 BACKUP_DIR="/sdcard/Download/SkywardBackups"
 PATCHED_DIR="/sdcard/Download/SkywardPatched"
@@ -481,10 +481,10 @@ case "$CMD" in
         ;;
     backup_vendor_boot)
         slot="$(getprop ro.boot.slot_suffix)"
-        base="vendor_boot"
+        base="recovery"
         part="/dev/block/by-name/${base}${slot}"
-        if [ ! -e "$part" ] && [ -e "/dev/block/by-name/recovery${slot}" ]; then
-            base="recovery"
+        if [ ! -e "$part" ] && [ -e "/dev/block/by-name/vendor_boot${slot}" ]; then
+            base="vendor_boot"
             part="/dev/block/by-name/${base}${slot}"
         fi
         if [ ! -e "$part" ]; then
@@ -555,7 +555,7 @@ case "$CMD" in
         slot="$(getprop ro.boot.slot_suffix 2>/dev/null)"
         base=""
         target=""
-        for try_base in vendor_boot recovery; do
+        for try_base in recovery vendor_boot; do
             if [ -e "/dev/block/by-name/${try_base}${slot}" ]; then
                 base="$try_base"
                 target="/dev/block/by-name/${try_base}${slot}"

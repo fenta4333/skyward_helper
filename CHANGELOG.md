@@ -1,5 +1,10 @@
 # 更新日志 (Changelog)
 
+## v1.3.2
+- **新增真我 GT Neo5 240W (`RMX3708` / `RE5860`) 适配（待真机验证）**：内置套件新增 `devices/RE5860.toml`（realme UI 7.0 `RMX3708_16.0.5.1320(CN01)`，独立 `recovery` 分区、`oplus_bsp_tp_tcm_S3910` 触控、`qca_cld3_qca6490` Wi-Fi、HIDL `@1.4` `wpa_supplicant`）。
+- **修复双分区机型（同时存在 `recovery` 与 `vendor_boot`）一键修补选错分区问题**：`backup_vendor_boot` 与 `self_patch_rec` 改为优先选择 `recovery`，不存在时再回退至 `vendor_boot`。
+- **修复 `skyward-pack` 遇到 `system/build.prop` 为软链时报错中断**：重建 Android `arm64-v8a` 版 `bin/skyward-pack`，跳过非普通文件的 `prop` 软链。
+
 ## v1.3.1
 - **备份目录与修补镜像目录分离**：原始分区备份保留在 `/sdcard/Download/SkywardBackups`，本机修补后导出与系统分享默认存入独立目录 `/sdcard/Download/SkywardPatched`，避免原厂备份与修补镜像混杂。
 
