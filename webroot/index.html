@@ -164,20 +164,23 @@
   }
   body.glass .sw-tabs {
     background: var(--card-glass);
-    backdrop-filter: blur(22px) saturate(170%);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
     border-color: var(--glass-rim);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 24px rgba(29, 27, 24, 0.10);
+    transform: translateZ(0);
   }
   .sw-tab-indicator {
     position: absolute;
     top: 4px;
     bottom: 4px;
-    left: 0;
+    left: 4px;
+    width: calc((100% - 20px) / 4);
     border-radius: 11px;
     background: var(--accent);
-    box-shadow: 0 3px 10px rgba(217, 119, 87, 0.30);
-    transition: transform 360ms var(--sw-ease), width 360ms var(--sw-ease);
+    box-shadow: 0 3px 10px rgba(217, 119, 87, 0.28);
+    transition: transform 260ms var(--sw-ease);
+    will-change: transform;
     pointer-events: none;
     z-index: 0;
   }
@@ -228,16 +231,13 @@
     flex-direction: column;
     gap: 8px;
     overflow: hidden;
+    will-change: transform, opacity;
   }
-  .sw-tab-panel.sw-dir-next { animation: sw-tab-in-next 360ms var(--sw-ease) both; }
-  .sw-tab-panel.sw-dir-prev { animation: sw-tab-in-prev 360ms var(--sw-ease) both; }
+  .sw-tab-panel.sw-dir-next { animation: sw-tab-in-next 220ms var(--sw-ease) both; }
+  .sw-tab-panel.sw-dir-prev { animation: sw-tab-in-prev 220ms var(--sw-ease) both; }
   .sw-tab-panel.is-active > .card {
-    animation: sw-lift-in 480ms var(--sw-ease) both;
     margin-bottom: 0;
   }
-  .sw-tab-panel.is-active > .card:nth-of-type(2) { animation-delay: 70ms; }
-  .sw-tab-panel.is-active > .card:nth-of-type(3) { animation-delay: 140ms; }
-  .sw-tab-panel.is-active > .card:nth-of-type(4) { animation-delay: 210ms; }
 
   /* Compact sub-segmented switcher inside Flash & Theme tabs */
   .sw-subtabs {
@@ -271,7 +271,7 @@
   .sw-subpane { display: none; }
   .sw-subpane.is-active {
     display: block;
-    animation: sw-pop-in 260ms var(--sw-ease) both;
+    animation: sw-pop-in 190ms var(--sw-ease) both;
   }
   .sw-card-fill {
     flex: 1;
@@ -370,10 +370,11 @@
   }
   body.glass .card {
     background: var(--card-glass);
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
     border-color: var(--glass-rim);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(29, 27, 24, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(29, 27, 24, 0.08);
+    contain: layout style;
   }
   .card-head {
     display: flex;
@@ -743,33 +744,41 @@
   }
 
   @keyframes sw-lift-in {
-    from { opacity: 0; filter: blur(4px); transform: translateY(16px) scale(0.985); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-tab-in-next {
-    from { opacity: 0; filter: blur(4px); transform: translateX(20px); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: translate3d(14px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-tab-in-prev {
-    from { opacity: 0; filter: blur(4px); transform: translateX(-20px); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: translate3d(-14px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-label-in {
-    from { opacity: 0; filter: blur(2.5px); transform: translateY(35%); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: translate3d(0, 28%, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-icon-in {
-    from { opacity: 0; filter: blur(2px); transform: scale(0.6); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
   }
   @keyframes sw-roll-in {
-    from { opacity: 0; filter: blur(2px); transform: translateY(12px); }
-    to { opacity: 1; filter: none; transform: none; }
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-pop {
-    0% { transform: scale(0.65); }
-    58% { transform: scale(1.14); }
+    0% { transform: scale(0.72); }
+    58% { transform: scale(1.10); }
     100% { transform: scale(1); }
+  }
+  @keyframes sw-pop-in {
+    from { opacity: 0; transform: translate3d(0, 6px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes sw-log-in {
+    from { opacity: 0.5; transform: translate3d(0, 3px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sw-shake {
     0%, 100% { transform: translateX(0); }
@@ -780,14 +789,6 @@
   @keyframes sw-btn-pulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.25); }
     50% { box-shadow: 0 0 0 4px rgba(217, 119, 87, 0.14); }
-  }
-  @keyframes sw-pop-in {
-    from { opacity: 0; filter: blur(2px); transform: scale(0.96) translateY(-4px); }
-    to { opacity: 1; filter: none; transform: none; }
-  }
-  @keyframes sw-log-in {
-    from { opacity: 0.45; filter: blur(1.5px); transform: translateY(3px); }
-    to { opacity: 1; filter: none; transform: none; }
   }
   @keyframes sw-border-ok {
     0% { border-color: rgba(30, 126, 83, 0.72); box-shadow: 0 0 0 3px rgba(30, 126, 83, 0.14); }
@@ -1340,13 +1341,10 @@ const TAB_ORDER = ["overview", "flash", "theme", "logs"];
 let activeTab = "overview";
 
 function updateTabIndicator() {
-  const bar = document.getElementById("sw-tabs");
   const ind = document.getElementById("sw-tab-indicator");
-  if (!bar || !ind) return;
-  const activeBtn = bar.querySelector('.sw-tab[data-tab="' + activeTab + '"]');
-  if (!activeBtn) return;
-  ind.style.width = activeBtn.offsetWidth + "px";
-  ind.style.transform = "translateX(" + activeBtn.offsetLeft + "px)";
+  if (!ind) return;
+  const idx = Math.max(0, TAB_ORDER.indexOf(activeTab));
+  ind.style.transform = "translate3d(calc(" + idx + " * (100% + 4px)), 0, 0)";
 }
 
 function switchTab(tabId, fromUser) {

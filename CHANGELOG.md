@@ -1,5 +1,11 @@
 # 更新日志 (Changelog)
 
+## v1.3.8
+- **优化界面切换流畅度（60/120fps 合成层优化）**：
+  - 移除切页与弹窗动画中的 `filter: blur(...)`，避免与卡片 `backdrop-filter` 叠加导致移动端 WebView 掉帧。
+  - 标签滑动指示器改为纯 GPU `transform: translate3d(...)` 驱动，消除 `width`/`offsetLeft` 引起的布局重排。
+  - 精简卡片重入叠加动画并将毛玻璃半径调整为 `14px`（加 `contain: layout style`），切页更跟手顺滑。
+
 ## v1.3.7
 - **单屏无全局滚动布局**：WebUI 锁定单屏视口（`100dvh` + `overflow: hidden`），主页面不再需要上下滑动；在「刷写」与「外观」内新增紧凑二级胶囊切换（免包修补 / 直链本地 / BCB 卡刷、本地外观 / Gitee 仓库），并将实时日志条停靠在底部。
 
