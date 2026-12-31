@@ -66,11 +66,12 @@
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
+    height: 100%;
+    height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow-x: hidden;
+    overflow: hidden;
   }
   #bg-layer {
     position: fixed;
@@ -113,21 +114,27 @@
     position: relative;
     z-index: 2;
     max-width: 680px;
+    height: 100%;
+    height: 100dvh;
     margin: 0 auto;
-    padding: 18px 14px 72px;
+    padding: 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
   .hero {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 8px 4px 12px;
+    gap: 10px;
+    padding: 2px 2px 8px;
+    flex-shrink: 0;
   }
-  .hero-left { display: flex; align-items: center; gap: 12px; }
+  .hero-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .claude-mark {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
     background: var(--accent-soft);
     border: 1px solid rgba(217, 119, 87, 0.35);
     display: flex;
@@ -142,15 +149,15 @@
   }
   /* Segmented category tabs */
   .sw-tabs {
-    position: sticky;
-    top: 10px;
+    position: relative;
     z-index: 20;
+    flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     padding: 4px;
-    margin-bottom: 14px;
-    border-radius: 15px;
+    margin-bottom: 10px;
+    border-radius: 14px;
     background: var(--card);
     border: 1px solid var(--card-border);
     box-shadow: 0 6px 20px rgba(29, 27, 24, 0.06);
@@ -208,34 +215,92 @@
   }
   .sw-tab.is-active .sw-tab-dot { background: #fff; box-shadow: none; }
   .sw-tab-dot.show { display: inline-block; }
-  .sw-tab-panel { display: none; }
-  .sw-tab-panel.is-active { display: block; }
+  .sw-panels-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sw-tab-panel { display: none; flex: 1; min-height: 0; }
+  .sw-tab-panel.is-active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
   .sw-tab-panel.sw-dir-next { animation: sw-tab-in-next 360ms var(--sw-ease) both; }
   .sw-tab-panel.sw-dir-prev { animation: sw-tab-in-prev 360ms var(--sw-ease) both; }
   .sw-tab-panel.is-active > .card {
     animation: sw-lift-in 480ms var(--sw-ease) both;
+    margin-bottom: 0;
   }
   .sw-tab-panel.is-active > .card:nth-of-type(2) { animation-delay: 70ms; }
   .sw-tab-panel.is-active > .card:nth-of-type(3) { animation-delay: 140ms; }
   .sw-tab-panel.is-active > .card:nth-of-type(4) { animation-delay: 210ms; }
 
-  /* Floating mini live-log ticker */
+  /* Compact sub-segmented switcher inside Flash & Theme tabs */
+  .sw-subtabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--btn-bg);
+    border: 1px solid var(--card-border);
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .sw-subtab {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    padding: 6px 6px;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--muted);
+    transition: background 200ms ease, color 200ms ease, transform 160ms var(--sw-ease);
+  }
+  .sw-subtab.is-active {
+    background: var(--card);
+    color: var(--accent);
+    font-weight: 620;
+    box-shadow: 0 2px 6px rgba(29, 27, 24, 0.08);
+  }
+  .sw-subpane { display: none; }
+  .sw-subpane.is-active {
+    display: block;
+    animation: sw-pop-in 260ms var(--sw-ease) both;
+  }
+  .sw-card-fill {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sw-scroll-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Docked mini live-log ticker */
   .sw-mini-log {
-    position: fixed;
-    left: 50%;
-    bottom: 12px;
-    transform: translateX(-50%);
-    width: min(652px, calc(100vw - 28px));
+    flex-shrink: 0;
+    margin-top: 8px;
     z-index: 19;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 12px;
-    border-radius: 13px;
+    padding: 8px 12px;
+    border-radius: 12px;
     background: var(--card);
     border: 1px solid var(--card-border);
-    box-shadow: 0 8px 24px rgba(29, 27, 24, 0.12);
+    box-shadow: 0 4px 14px rgba(29, 27, 24, 0.08);
     font-size: 12px;
     cursor: pointer;
     transition: transform 240ms var(--sw-ease), opacity 220ms ease, border-color 240ms ease;
@@ -246,7 +311,7 @@
     -webkit-backdrop-filter: blur(20px) saturate(165%);
     border-color: var(--glass-rim);
   }
-  .sw-mini-log.is-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 14px); }
+  .sw-mini-log.is-hidden { display: none; }
   .sw-mini-log.sw-flash { animation: sw-pop-in 320ms var(--sw-ease) both; }
   .sw-mini-log-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
   .sw-mini-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
@@ -262,7 +327,7 @@
   .sw-mini-jump { color: var(--accent); font-weight: 600; white-space: nowrap; font-size: 11.5px; }
   .hero h1 {
     margin: 0;
-    font-size: 21px;
+    font-size: 18px;
     font-weight: 650;
     letter-spacing: -0.02em;
     font-family: Georgia, "Noto Serif SC", serif;
@@ -285,8 +350,8 @@
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: var(--radius);
-    padding: 15px;
-    margin-bottom: 13px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
     transition:
       transform 260ms var(--sw-ease),
       box-shadow 260ms var(--sw-ease),
@@ -314,7 +379,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .card-title {
     display: flex;
@@ -330,8 +395,8 @@
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    padding: 6px 0;
-    font-size: 13px;
+    padding: 4.5px 0;
+    font-size: 12.5px;
     border-bottom: 1px solid rgba(255, 248, 240, 0.06);
   }
   .kv:last-child { border-bottom: none; }
@@ -351,9 +416,9 @@
     position: relative;
     overflow: hidden;
     border: 1px solid var(--btn-border);
-    border-radius: 12px;
-    padding: 11px 10px;
-    font-size: 13px;
+    border-radius: 11px;
+    padding: 9px 9px;
+    font-size: 12.5px;
     font-weight: 550;
     color: var(--text);
     background: var(--btn-bg);
@@ -447,18 +512,18 @@
     background: var(--input-bg);
     color: var(--text);
     border: 1px solid var(--card-border);
-    border-radius: 11px;
-    padding: 10px 12px;
-    font-size: 13px;
-    margin-bottom: 10px;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    margin-bottom: 8px;
     outline: none;
   }
   .switch-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 0;
-    font-size: 13px;
+    padding: 5px 0;
+    font-size: 12.5px;
   }
   .switch {
     position: relative;
@@ -489,13 +554,13 @@
   }
   .switch:active::after { transform: scaleX(1.18); }
   .switch.on:active::after { transform: translateX(19px) scaleX(1.18); }
-  .slider-row { padding: 6px 0 10px; }
+  .slider-row { padding: 3px 0 6px; }
   .slider-label {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--muted);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   input[type="range"] {
     width: 100%;
@@ -817,6 +882,7 @@
     </button>
   </nav>
 
+  <div class="sw-panels-wrap">
   <section class="sw-tab-panel is-active" id="tab-overview" role="tabpanel">
     <div class="card">
       <div class="card-head">
@@ -849,8 +915,8 @@
           <div class="switch" id="sw-auto-update" onclick="toggleAutoUpdate()" title="开启后检测到 Gitee 新版本时自动下载安装"></div>
         </div>
       </div>
-      <div id="mod-update-msg" style="font-size:13px;font-weight:500;margin-bottom:6px;color:var(--muted);">正在检查 Gitee 模块版本...</div>
-      <div id="mod-update-notes" class="note" style="margin-top:0;margin-bottom:10px;white-space:pre-wrap;display:none;"></div>
+      <div id="mod-update-msg" style="font-size:12.5px;font-weight:500;margin-bottom:5px;color:var(--muted);">正在检查 Gitee 模块版本...</div>
+      <div id="mod-update-notes" class="note" style="margin-top:0;margin-bottom:8px;white-space:pre-wrap;display:none;max-height:56px;overflow-y:auto;"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="primary" id="mod-update-btn" style="flex:1;min-width:140px;" onclick="manualUpdateModule()">手动更新模块</button>
         <button class="ok" id="mod-reboot-btn" style="display:none;flex:1;min-width:120px;" onclick="rebootSystemForUpdate()">立即重启生效</button>
@@ -877,167 +943,172 @@
   </section>
 
   <section class="sw-tab-panel" id="tab-flash" role="tabpanel">
-    <div class="card" id="rec-install-card">
+    <div class="card sw-card-fill" id="rec-install-card">
       <div class="card-head">
         <div class="card-title">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
           </svg>
-          安装 / 更新 Skyward Recovery
+          刷写与修补中心
         </div>
       </div>
-      <div class="note" style="margin-top:0;margin-bottom:6px;color:var(--fg);">方式一：免准备刷机包（在线获取套件 + 本机原分区实时修补，兼容任意系统版本）</div>
-      <input type="text" id="rec-codename" placeholder="机型代号留空自动识别（如 OP64D7L1 / nezha / fuxi）">
-      <button id="rec-selfpatch-btn" class="primary" style="width:100%;margin-bottom:10px;" onclick="onlinePatchRec()">一键在线获取套件并本机修补刷入（推荐）</button>
-      <div class="note" style="margin-top:10px;margin-bottom:6px;color:var(--fg);">方式二：通过下载直链或手机本地镜像 / 发布包刷入</div>
-      <input type="text" id="rec-url" placeholder="或输入 .img / .zip 直链 (https://...)">
-      <button id="rec-url-btn" style="width:100%;margin-bottom:10px;" onclick="flashFromUrl()">从链接下载、校验并刷入</button>
-      <select id="rec-file-select" onchange="onRecPick()">
-        <option value="">-- 选择 /sdcard/Download 中的 Skyward (.img / .zip) --</option>
-      </select>
-      <input type="text" id="rec-file-path" placeholder="或输入本地镜像/压缩包路径，如 /sdcard/Download/skyward-OP64D7L1-vendor_boot.zip">
-      <button id="rec-flash-btn" style="width:100%;" onclick="flashRecovery()">校验并刷入本地 Skyward (.img / .zip)</button>
-      <div id="rec-tracker" class="sw-tracker" aria-live="polite">
-        <div class="sw-tracker-head">
-          <span id="rec-tracker-title">执行进度</span>
-          <span id="rec-tracker-count">0 / 5</span>
-        </div>
-        <div class="sw-tracker-bar"><span class="sw-tracker-fill" id="rec-tracker-fill"></span></div>
-        <div class="sw-tracker-steps" id="rec-tracker-steps"></div>
-      </div>
-      <div id="rec-flash-status" class="note" style="display:none;margin-top:8px;"></div>
-      <div id="rec-patched-actions" style="display:none;margin-top:8px;">
-        <select id="rec-save-preset" onchange="onSavePresetChange()">
-          <option value="/sdcard/Download/SkywardPatched">保存到 /sdcard/Download/SkywardPatched（默认，与备份隔离）</option>
-          <option value="/sdcard/Download">保存到 /sdcard/Download（下载目录）</option>
-          <option value="/sdcard/Documents">保存到 /sdcard/Documents（文档目录）</option>
-          <option value="/sdcard">保存到 /sdcard（内部存储根目录）</option>
-          <option value="__custom__">自定义保存目录 / 文件路径...</option>
-        </select>
-        <input type="text" id="rec-save-dir" value="/sdcard/Download/SkywardPatched" placeholder="输入内部存储目录或 .img 完整路径，如 /sdcard/Download/SkywardPatched">
-        <div class="btn-grid">
-          <button class="ok" id="rec-save-patched-btn" onclick="savePatchedToStorage()">保存到选定位置</button>
-          <button class="primary" id="rec-share-patched-btn" onclick="sharePatchedSystem()">系统分享 (微信 / QQ 等)</button>
-        </div>
-      </div>
-      <div class="note">无需提前下载刷机包：方式一会在手机端下载最小核心套件 (skyward-kit.zip)，直接提取当前系统官方分区并无损注入 Skyward；所有刷入均先自动备份原分区到 SkywardBackups，刷完自动回读校验 SHA-256。</div>
-    </div>
 
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          BCB 刷包与快捷指令
-        </div>
+      <div class="sw-subtabs" data-sub-group="flash">
+        <button type="button" class="sw-subtab is-active" data-sub="patch" onclick="switchSubTab('flash','patch')">免包修补</button>
+        <button type="button" class="sw-subtab" data-sub="local" onclick="switchSubTab('flash','local')">直链 / 本地</button>
+        <button type="button" class="sw-subtab" data-sub="bcb" onclick="switchSubTab('flash','bcb')">BCB 卡刷</button>
       </div>
-      <select id="zip-select" onchange="onZipPick()">
-        <option value="">-- 从 /sdcard/Download 选择卡包 (.zip) --</option>
-      </select>
-      <input type="text" id="zip-path" placeholder="或手动输入卡包路径，如 /sdcard/Download/rom.zip">
-      <div class="btn-grid">
-        <button class="warn" onclick="flashPackage()">写入 BCB 并进 Rec 刷入</button>
-        <button onclick="confirmRun('写入 --sideload 指令并重启进入 Skyward Sideload？', 'bcb sideload')">进 Skyward Sideload</button>
+
+      <div class="sw-scroll-area">
+        <div class="sw-subpane is-active" data-sub-pane="flash:patch">
+          <div class="note" style="margin-top:0;margin-bottom:6px;color:var(--text);">在线获取核心套件 + 本机原分区实时修补（兼容任意系统版本）</div>
+          <input type="text" id="rec-codename" placeholder="机型代号留空自动识别（如 OP64D7L1 / RE5860）">
+          <button id="rec-selfpatch-btn" class="primary" style="width:100%;" onclick="onlinePatchRec()">一键在线获取套件并本机修补刷入（推荐）</button>
+          <div class="note">自动备份原分区到 SkywardBackups，刷完自动回读校验 SHA-256。</div>
+        </div>
+
+        <div class="sw-subpane" data-sub-pane="flash:local">
+          <input type="text" id="rec-url" placeholder="输入 .img / .zip 直链 (https://...)">
+          <button id="rec-url-btn" style="width:100%;margin-bottom:8px;" onclick="flashFromUrl()">从链接下载、校验并刷入</button>
+          <select id="rec-file-select" onchange="onRecPick()">
+            <option value="">-- 选择 /sdcard/Download 中的 Skyward (.img / .zip) --</option>
+          </select>
+          <input type="text" id="rec-file-path" placeholder="或输入本地镜像/压缩包路径">
+          <button id="rec-flash-btn" class="primary" style="width:100%;" onclick="flashRecovery()">校验并刷入本地 Skyward (.img / .zip)</button>
+        </div>
+
+        <div class="sw-subpane" data-sub-pane="flash:bcb">
+          <select id="zip-select" onchange="onZipPick()">
+            <option value="">-- 从 /sdcard/Download 选择卡包 (.zip) --</option>
+          </select>
+          <input type="text" id="zip-path" placeholder="或手动输入卡包路径，如 /sdcard/Download/rom.zip">
+          <div class="btn-grid">
+            <button class="warn" onclick="flashPackage()">写入 BCB 并进 Rec 刷入</button>
+            <button onclick="confirmRun('写入 --sideload 指令并重启进入 Skyward Sideload？', 'bcb sideload')">进 Skyward Sideload</button>
+          </div>
+        </div>
+
+        <div id="rec-tracker" class="sw-tracker" aria-live="polite">
+          <div class="sw-tracker-head">
+            <span id="rec-tracker-title">执行进度</span>
+            <span id="rec-tracker-count">0 / 5</span>
+          </div>
+          <div class="sw-tracker-bar"><span class="sw-tracker-fill" id="rec-tracker-fill"></span></div>
+          <div class="sw-tracker-steps" id="rec-tracker-steps"></div>
+        </div>
+        <div id="rec-flash-status" class="note" style="display:none;margin-top:8px;"></div>
+        <div id="rec-patched-actions" style="display:none;margin-top:8px;">
+          <select id="rec-save-preset" onchange="onSavePresetChange()">
+            <option value="/sdcard/Download/SkywardPatched">保存到 /sdcard/Download/SkywardPatched（默认，与备份隔离）</option>
+            <option value="/sdcard/Download">保存到 /sdcard/Download（下载目录）</option>
+            <option value="/sdcard/Documents">保存到 /sdcard/Documents（文档目录）</option>
+            <option value="/sdcard">保存到 /sdcard（内部存储根目录）</option>
+            <option value="__custom__">自定义保存目录 / 文件路径...</option>
+          </select>
+          <input type="text" id="rec-save-dir" value="/sdcard/Download/SkywardPatched" placeholder="输入内部存储目录或 .img 完整路径">
+          <div class="btn-grid">
+            <button class="ok" id="rec-save-patched-btn" onclick="savePatchedToStorage()">保存到选定位置</button>
+            <button class="primary" id="rec-share-patched-btn" onclick="sharePatchedSystem()">系统分享 (微信 / QQ 等)</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="sw-tab-panel" id="tab-theme" role="tabpanel">
-    <div class="card">
+    <div class="card sw-card-fill">
       <div class="card-head">
         <div class="card-title">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
           </svg>
-          液态玻璃、壁纸与遮罩
-        </div>
-      </div>
-
-      <div class="switch-row">
-        <span>WebUI 深色模式（默认 Claude 暖白）</span>
-        <div id="sw-dark" class="switch" onclick="toggleDarkUi()"></div>
-      </div>
-      <div class="switch-row">
-        <span>液态玻璃（毛玻璃卡片 + 高光边框）</span>
-        <div id="sw-glass" class="switch on" onclick="toggleGlass()"></div>
-      </div>
-      <div class="switch-row">
-        <span>AMOLED 纯黑背景（Skyward 端）</span>
-        <div id="sw-amoled" class="switch" onclick="toggleAmoled()"></div>
-      </div>
-
-      <div class="slider-row">
-        <div class="slider-label"><span>壁纸遮罩浓度</span><span id="lbl-dim">45%</span></div>
-        <input type="range" id="rng-dim" min="0" max="85" value="45" oninput="onDimPreview(this.value)">
-      </div>
-      <div class="slider-row">
-        <div class="slider-label"><span>卡片圆角 (dp)</span><span id="lbl-rad">18 dp</span></div>
-        <input type="range" id="rng-rad" min="0" max="28" value="18" oninput="onRadPreview(this.value)">
-      </div>
-
-      <div class="btn-grid" style="margin-top:6px;">
-        <label class="file-btn primary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          相册选图设壁纸
-          <input type="file" accept="image/*" style="display:none" onchange="uploadWallpaper(this)">
-        </label>
-        <button class="ok" onclick="syncTweaks()">同步外观到 Skyward</button>
-        <button onclick="syncSystemTheme()">同步系统主题色</button>
-        <button class="danger" onclick="clearWallpaper()">清除自定义壁纸</button>
-        <button onclick="importThemeZip()">导入 Zip 主题包</button>
-      </div>
-
-      <div class="btn-grid-3" style="margin-top:10px;">
-        <button onclick="applyTheme('light')">浅色 Light</button>
-        <button onclick="applyTheme('dark')">深色 Dark</button>
-        <button onclick="applyTheme('amoled')">AMOLED</button>
-        <button onclick="applyTheme('oneplus_red')">一加红</button>
-        <button onclick="applyTheme('ocean_blue')">深海蓝</button>
-        <button onclick="applyTheme('forest_green')">森林绿</button>
-      </div>
-      <div id="theme-list"></div>
-      <div class="note">相册选图会同时更新本页面预览并转为 PNG 写入 /metadata/skyward/wallpaper.png（在 Rec 解锁 Data 前即可显示）。</div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          Gitee 主题仓库与账号
+          外观与主题仓库
         </div>
         <span class="pill" id="hub-user-badge">未登录</span>
       </div>
-      <input type="text" id="hub-url" placeholder="Gitee 仓库地址，如 https://gitee.com/用户名/skyward-themes" onchange="saveHubUrl()">
 
-      <div id="hub-auth-box">
-        <input type="text" id="hub-gitee-token" placeholder="Gitee 私人令牌 (Access Token，用于上传发布主题)" style="-webkit-text-security:disc;">
-        <div class="btn-grid">
-          <button class="primary" onclick="giteeLogin()">Gitee 令牌登录</button>
-          <button onclick="hubLoadThemes()">仅浏览/下载仓库</button>
-        </div>
-        <div class="note">提示：浏览与下载他人主题无需登录；如需直接上传发布到 Gitee 仓库，请在 Gitee「设置 → 私人令牌」生成带 projects 权限的 Token。</div>
+      <div class="sw-subtabs" data-sub-group="theme">
+        <button type="button" class="sw-subtab is-active" data-sub="local" onclick="switchSubTab('theme','local')">本地外观</button>
+        <button type="button" class="sw-subtab" data-sub="hub" onclick="switchSubTab('theme','hub')">Gitee 仓库</button>
       </div>
 
-      <div id="hub-logged-box" style="display:none;">
-        <div class="btn-grid" style="margin-bottom:8px;">
-          <input type="text" id="hub-theme-name" placeholder="给你的主题起个名字">
-          <input type="text" id="hub-theme-desc" placeholder="一句话简介 (可选)">
-        </div>
-        <div class="btn-grid">
-          <button class="primary" onclick="hubUploadCurrent()">上传当前主题到 Gitee</button>
-          <button class="danger" onclick="hubLogout()">退出登录</button>
-        </div>
-      </div>
+      <div class="sw-scroll-area">
+        <div class="sw-subpane is-active" data-sub-pane="theme:local">
+          <div class="switch-row">
+            <span>WebUI 深色模式（默认 Claude 暖白）</span>
+            <div id="sw-dark" class="switch" onclick="toggleDarkUi()"></div>
+          </div>
+          <div class="switch-row">
+            <span>液态玻璃（毛玻璃卡片 + 高光边框）</span>
+            <div id="sw-glass" class="switch on" onclick="toggleGlass()"></div>
+          </div>
+          <div class="switch-row">
+            <span>AMOLED 纯黑背景（Skyward 端）</span>
+            <div id="sw-amoled" class="switch" onclick="toggleAmoled()"></div>
+          </div>
 
-      <div style="margin-top:12px;display:flex;gap:8px;">
-        <input type="text" id="hub-search" placeholder="搜索仓库主题名称或作者..." style="margin-bottom:0;">
-        <button style="white-space:nowrap;" onclick="hubLoadThemes()">刷新列表</button>
+          <div class="slider-row">
+            <div class="slider-label"><span>壁纸遮罩浓度</span><span id="lbl-dim">45%</span></div>
+            <input type="range" id="rng-dim" min="0" max="85" value="45" oninput="onDimPreview(this.value)">
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>卡片圆角 (dp)</span><span id="lbl-rad">18 dp</span></div>
+            <input type="range" id="rng-rad" min="0" max="28" value="18" oninput="onRadPreview(this.value)">
+          </div>
+
+          <div class="btn-grid" style="margin-top:4px;">
+            <label class="file-btn primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              相册选图设壁纸
+              <input type="file" accept="image/*" style="display:none" onchange="uploadWallpaper(this)">
+            </label>
+            <button class="ok" onclick="syncTweaks()">同步外观到 Skyward</button>
+            <button onclick="syncSystemTheme()">同步系统主题色</button>
+            <button class="danger" onclick="clearWallpaper()">清除自定义壁纸</button>
+          </div>
+          <button style="width:100%;margin-top:8px;" onclick="importThemeZip()">导入 Zip 主题包</button>
+
+          <div class="btn-grid-3" style="margin-top:8px;">
+            <button onclick="applyTheme('light')">浅色</button>
+            <button onclick="applyTheme('dark')">深色</button>
+            <button onclick="applyTheme('amoled')">AMOLED</button>
+            <button onclick="applyTheme('oneplus_red')">一加红</button>
+            <button onclick="applyTheme('ocean_blue')">深海蓝</button>
+            <button onclick="applyTheme('forest_green')">森林绿</button>
+          </div>
+          <div id="theme-list"></div>
+        </div>
+
+        <div class="sw-subpane" data-sub-pane="theme:hub">
+          <input type="text" id="hub-url" placeholder="Gitee 仓库地址，如 https://gitee.com/用户名/skyward-themes" onchange="saveHubUrl()">
+
+          <div id="hub-auth-box">
+            <input type="text" id="hub-gitee-token" placeholder="Gitee 私人令牌 (Access Token，用于上传发布主题)" style="-webkit-text-security:disc;">
+            <div class="btn-grid">
+              <button class="primary" onclick="giteeLogin()">Gitee 令牌登录</button>
+              <button onclick="hubLoadThemes()">仅浏览/下载仓库</button>
+            </div>
+          </div>
+
+          <div id="hub-logged-box" style="display:none;">
+            <div class="btn-grid" style="margin-bottom:6px;">
+              <input type="text" id="hub-theme-name" placeholder="给你的主题起个名字" style="margin-bottom:0;">
+              <input type="text" id="hub-theme-desc" placeholder="一句话简介 (可选)" style="margin-bottom:0;">
+            </div>
+            <div class="btn-grid">
+              <button class="primary" onclick="hubUploadCurrent()">上传当前主题到 Gitee</button>
+              <button class="danger" onclick="hubLogout()">退出登录</button>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;display:flex;gap:8px;">
+            <input type="text" id="hub-search" placeholder="搜索仓库主题名称或作者..." style="margin-bottom:0;">
+            <button style="white-space:nowrap;" onclick="hubLoadThemes()">刷新列表</button>
+          </div>
+          <div id="hub-status" class="note" style="margin-top:6px;display:none;"></div>
+          <div id="hub-list" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <div id="hub-status" class="note" style="margin-top:8px;display:none;"></div>
-      <div id="hub-list" style="margin-top:8px;"></div>
     </div>
   </section>
 
@@ -1052,13 +1123,13 @@
         </div>
       </div>
       <div class="btn-grid">
-        <button class="ok" onclick="backupVendorBoot()">备份当前 vendor_boot</button>
+        <button class="ok" onclick="backupVendorBoot()">备份当前分区</button>
         <button onclick="exportLogs()">导出诊断日志</button>
       </div>
-      <div id="backup-list"></div>
+      <div id="backup-list" style="max-height:110px;overflow-y:auto;"></div>
     </div>
 
-    <div class="card">
+    <div class="card sw-card-fill">
       <div class="card-head">
         <div class="card-title">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1067,17 +1138,18 @@
           执行日志
         </div>
       </div>
-      <div id="log">就绪</div>
+      <div id="log" class="sw-scroll-area">就绪</div>
     </div>
   </section>
-</div>
-
-<div class="sw-mini-log" id="sw-mini-log" onclick="switchTab('logs', true)" title="点击查看完整执行日志">
-  <div class="sw-mini-log-left">
-    <span class="sw-mini-dot" id="sw-mini-dot"></span>
-    <span class="sw-mini-text" id="sw-mini-text">就绪</span>
   </div>
-  <span class="sw-mini-jump">查看日志 →</span>
+
+  <div class="sw-mini-log" id="sw-mini-log" onclick="switchTab('logs', true)" title="点击查看完整执行日志">
+    <div class="sw-mini-log-left">
+      <span class="sw-mini-dot" id="sw-mini-dot"></span>
+      <span class="sw-mini-text" id="sw-mini-text">就绪</span>
+    </div>
+    <span class="sw-mini-jump">查看日志 →</span>
+  </div>
 </div>
 
 <script>
@@ -1314,6 +1386,19 @@ function switchTab(tabId, fromUser) {
   if (mini) mini.classList.toggle("is-hidden", tabId === "logs");
 
   requestAnimationFrame(updateTabIndicator);
+}
+
+function switchSubTab(group, key) {
+  const bar = document.querySelector('.sw-subtabs[data-sub-group="' + group + '"]');
+  if (bar) {
+    bar.querySelectorAll(".sw-subtab").forEach(b => {
+      b.classList.toggle("is-active", b.dataset.sub === key);
+    });
+  }
+  document.querySelectorAll('[data-sub-pane^="' + group + ':"]').forEach(p => {
+    const on = p.dataset.subPane === group + ":" + key;
+    p.classList.toggle("is-active", on);
+  });
 }
 
 function log(msg, tone) {

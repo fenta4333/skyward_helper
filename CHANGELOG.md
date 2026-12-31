@@ -1,5 +1,8 @@
 # 更新日志 (Changelog)
 
+## v1.3.7
+- **单屏无全局滚动布局**：WebUI 锁定单屏视口（`100dvh` + `overflow: hidden`），主页面不再需要上下滑动；在「刷写」与「外观」内新增紧凑二级胶囊切换（免包修补 / 直链本地 / BCB 卡刷、本地外观 / Gitee 仓库），并将实时日志条停靠在底部。
+
 ## v1.3.6
 - **完整发布包包含 `bin/skyward-pack`**：因 GitHub 启用了不可变 Release 限制，重新发布 `v1.3.6` 并完整打包 `bin/skyward-pack` 与新版 WebUI。
 
